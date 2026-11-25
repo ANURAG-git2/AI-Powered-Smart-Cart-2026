@@ -1,0 +1,2 @@
+-r requirements-common.txt
+scikit-learn==1.7.2
