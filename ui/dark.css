@@ -1,0 +1,200 @@
+/* Smart Cart dark palette. Loaded after styles.css only when dark mode is active. */
+:root {
+    --navy: #f5f5f5;
+    --text: #e7e7e7;
+    --muted: #a4a4a4;
+    --blue: #2f6fc9;
+    --blue-dark: #2457a3;
+    --blue-soft: #202020;
+    --line: #303030;
+    --canvas: #070707;
+    --surface: #131313;
+    --search-bg: #111111;
+    --search-action: #292929;
+    --search-action-hover: #343434;
+    --search-border: #383838;
+    --search-ring: rgb(255 255 255 / 14%);
+    --green-soft: #15392c;
+    --amber-soft: #443611;
+    --red-soft: #45202a;
+}
+
+.stApp {
+    color-scheme: dark;
+    background: var(--canvas);
+    color: var(--text);
+}
+
+.stApp p,
+.stApp label,
+.stApp [data-testid="stMarkdownContainer"],
+.stApp [data-testid="stCaptionContainer"] { color: var(--text); }
+.stApp button p { color: inherit !important; }
+[data-testid="stHeader"] { background: transparent; }
+.brand-logo { filter: brightness(1.12) saturate(1.03); }
+
+/* Header, search and navigation */
+.st-key-app_header [data-testid="stTextInput"] [data-baseweb="input"] {
+    border-color: var(--search-border);
+    background: var(--search-bg);
+    box-shadow: none;
+}
+.st-key-app_header [data-testid="stTextInput"] [data-baseweb="input"]:focus-within {
+    border-color: #555555;
+    box-shadow: none;
+}
+.st-key-app_header [data-testid="stTextInput"] input {
+    color: var(--text);
+    caret-color: var(--blue);
+    -webkit-text-fill-color: var(--text);
+}
+.st-key-app_header [data-testid="stTextInput"] input::placeholder {
+    color: #8f8f8f;
+    -webkit-text-fill-color: #8f8f8f;
+    opacity: 1;
+}
+.st-key-app_header [data-testid="stFormSubmitButton"] button {
+    border-color: var(--search-border) !important;
+    background: var(--search-action) !important;
+    color: #ffffff !important;
+    box-shadow: none;
+}
+.st-key-app_header [data-testid="stFormSubmitButton"] button:hover {
+    border-color: var(--search-border) !important;
+    background: var(--search-action-hover) !important;
+    color: #ffffff !important;
+}
+.st-key-nav_actions button:hover { background: var(--blue-soft) !important; }
+.st-key-theme_toggle button {
+    border-color: #3b3b3b !important;
+    background: #151515 !important;
+}
+.st-key-theme_toggle button:hover {
+    border-color: var(--blue) !important;
+    color: #79a6e5 !important;
+}
+
+/* Native Streamlit controls and feedback */
+.stApp [data-testid="stButton"] button:not([kind="primary"]),
+.stApp [data-testid="stBaseButton-secondary"] {
+    border-color: var(--line);
+    background: var(--surface);
+    color: var(--text);
+}
+.stApp [data-testid="stButton"] button:not([kind="primary"]):hover,
+.stApp [data-testid="stBaseButton-secondary"]:hover {
+    border-color: var(--blue);
+    color: #79a6e5;
+}
+.st-key-result_controls button {
+    border-color: #3b3b3b !important;
+    background: #151515 !important;
+    color: #d0d0d0 !important;
+}
+.st-key-result_controls button:hover { border-color: #5b82b9 !important; }
+.st-key-result_controls button[kind="segmented_controlActive"] {
+    border-color: var(--blue) !important;
+    background: var(--blue) !important;
+    color: #ffffff !important;
+}
+[data-baseweb="select"] > div {
+    border-color: #3b3b3b !important;
+    background: var(--surface) !important;
+    color: var(--text) !important;
+}
+[data-baseweb="popover"],
+[data-baseweb="menu"],
+[role="listbox"] { background: #151515 !important; color: var(--text) !important; }
+[role="option"] { color: var(--text) !important; }
+[role="option"]:hover { background: var(--blue-soft) !important; }
+[data-testid="stAlertContainer"] {
+    background: #202020 !important;
+    border-color: #3b3b3b !important;
+    color: var(--text) !important;
+}
+
+/* Landing page */
+.ranked-thumb span { color: #505050; }
+.st-key-result_controls button [data-testid="stMarkdownContainer"] { color: inherit; }
+.st-key-result_controls button:focus-visible { outline-color: #9ec5ff !important; }
+.empty-icon { background: #1b1b1b; color: #4f87d4; }
+.st-key-category_shortcuts button {
+    border-color: var(--line);
+    background: var(--surface);
+    color: var(--navy);
+    box-shadow: 0 6px 20px rgb(0 0 0 / 18%);
+}
+.st-key-category_shortcuts button:hover {
+    border-color: #555555;
+    background: var(--blue-soft);
+    color: #72a2e3;
+}
+
+/* Results table and responsive cards */
+.ranked-head {
+    border-color: var(--line);
+    background: #1a1a1a;
+    color: #b8b8b8;
+}
+.ranked-list {
+    border-color: var(--line);
+    background: var(--surface);
+    box-shadow: 0 8px 28px rgb(0 0 0 / 22%);
+}
+.ranked-row { border-color: var(--line); }
+.ranked-row:hover { background: #1b1b1b; }
+.rank-badge { background: #292929; color: #d0d0d0; }
+.rank-badge.rank-top { background: #5a4617; color: #ffe29a; }
+.ranked-thumb { border-color: #3b3b3b; background: #f1f1f1; }
+.seller-verified { color: #83e3ae; background: #143b2c; }
+.seller-matched { color: #91c8ff; background: #153454; }
+.seller-unverified { color: #ffd17a; background: #443511; }
+.ranked-price { color: #76d5a8; }
+.ranked-price small.price-verified { color: #7cdda9; }
+.ranked-price small.price-provider { color: #e7bd72; }
+.ranked-score > strong { color: #76d5a8; }
+.score-track { background: #303030; }
+.review-low { color: #75d5a2; }
+.review-uncertain { color: #e9bf70; }
+.review-risk { color: #ff8c98; }
+.status-buy { background: #153d2d; color: #82e6b0; }
+.status-wait { background: #493912; color: #ffd177; }
+.status-avoid { background: #49212b; color: #ff929d; }
+.ranked-reason { color: #c1c1c1; }
+.secondary-cta { background: #151515; color: #6f9ee0 !important; }
+.secondary-cta:hover { background: var(--blue); color: #ffffff !important; }
+.st-key-show_more_products button {
+    border-color: #3b3b3b;
+    background: var(--surface);
+    color: var(--navy);
+    box-shadow: 0 5px 16px rgb(0 0 0 / 20%);
+}
+
+/* History, About, explainers and footer */
+[data-testid="stExpander"] details {
+    border-color: var(--line) !important;
+    background: var(--surface);
+}
+.about-grid > div,
+.st-key-history_list [data-testid="stVerticalBlockBorderWrapper"],
+.st-key-history_list [data-testid="stVerticalBlock"][style*="border"] {
+    border-color: var(--line) !important;
+    background: var(--surface);
+    box-shadow: 0 5px 18px rgb(0 0 0 / 14%);
+}
+button:focus-visible,
+a:focus-visible,
+summary:focus-visible { outline-color: rgb(47 111 201 / 58%) !important; }
+
+@media (max-width: 1100px) {
+    .ranked-row {
+        border-color: var(--line) !important;
+        background: var(--surface);
+        box-shadow: 0 6px 20px rgb(0 0 0 / 20%);
+    }
+    .ranked-rating::before,
+    .ranked-reviews::before,
+    .ranked-score::before,
+    .ranked-decision::before,
+    .ranked-reason::before { color: #979797; }
+}

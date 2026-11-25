@@ -1,0 +1,61 @@
+{
+  "objective": "Determine whether an honest 85% review-risk accuracy is attainable",
+  "conclusion": {
+    "individual_review_text_85pct_supported": false,
+    "product_level_enriched_85pct_supported": true,
+    "live_activation_supported": false,
+    "reason": "The live provider does not expose the reviewer-network and image-similarity features required by the validated product-level model."
+  },
+  "text_model_research": {
+    "models_compared": 11,
+    "families": [
+      "TF-IDF Logistic Regression",
+      "Linear SVM",
+      "SGD modified Huber",
+      "NBSVM Logistic Regression"
+    ],
+    "split": "Product-group holdout with zero product overlap",
+    "best_holdout_accuracy": 0.7263,
+    "best_holdout_f1_suspicious": 0.7416,
+    "best_holdout_roc_auc": 0.7935,
+    "larger_official_sample_rows": 16960,
+    "larger_sample_selected_holdout_accuracy": 0.7189
+  },
+  "rejected_leakage_result": {
+    "random_row_split_product_id_accuracy_range": [
+      0.966,
+      0.9749
+    ],
+    "reason": "The same products occur in training and testing and every sampled product has only one label."
+  },
+  "product_feature_research": {
+    "dataset_products": 3327,
+    "provider_approximable_random_forest_mean_accuracy": 0.7856,
+    "review_features_random_forest_mean_accuracy": 0.8,
+    "network_features_random_forest_mean_accuracy": 0.806,
+    "review_plus_network_xgboost_mean_accuracy": 0.8483,
+    "all_features_xgboost_mean_accuracy": 0.8562
+  },
+  "validated_scikit_learn_model": {
+    "task": "PRODUCT_MANIPULATION_RISK",
+    "unit_of_prediction": "product",
+    "model_type": "HistGradientBoostingClassifier",
+    "feature_count": 28,
+    "cross_validation": "5-fold StratifiedKFold",
+    "mean_accuracy": 0.8597,
+    "accuracy_std": 0.0112,
+    "accuracy_min": 0.8406,
+    "accuracy_max": 0.8754,
+    "mean_precision": 0.8414,
+    "mean_recall": 0.8214,
+    "mean_f1": 0.8311,
+    "mean_roc_auc": 0.9307,
+    "quality_gate_passed": true,
+    "deployment_status": "OFFLINE_RESEARCH_ONLY"
+  },
+  "sources": [
+    "https://github.com/bretthollenbeck/fake-reviews-data",
+    "https://github.com/dadepro/fake_review_detection",
+    "https://doi.org/10.1073/pnas.2211932119"
+  ]
+}

@@ -1,0 +1,145 @@
+{
+  "task": "PRODUCT_MANIPULATION_RISK",
+  "unit_of_prediction": "product",
+  "model_type": "Scikit-learn HistGradientBoostingClassifier",
+  "ann_used": false,
+  "dataset_source": "https://github.com/dadepro/fake_review_detection/tree/master/data",
+  "research_reference": "Detecting Fake Review Buyers Using Network Structure: Direct Evidence from Amazon (PNAS, 2022)",
+  "dataset_rows": 3327,
+  "class_counts": {
+    "0": 1927,
+    "1": 1400
+  },
+  "feature_count": 28,
+  "feature_groups": {
+    "review": [
+      "tfidf_review_body",
+      "n_of_reviews",
+      "avg_review_rating",
+      "avg_days_between_reviews",
+      "stdev_days_between_reviews",
+      "max_days_between_reviews",
+      "min_days_between_reviews",
+      "share_helpful_reviews",
+      "share_1star",
+      "share_5star",
+      "share_photo",
+      "std_review_len"
+    ],
+    "network": [
+      "pagerank",
+      "w_degree",
+      "clustering_coef",
+      "eigenvector_cent"
+    ],
+    "image": [
+      "min_sim",
+      "max_sim",
+      "mean_sim",
+      "std_sim",
+      "min_sim_review",
+      "max_sim_review",
+      "mean_sim_review",
+      "std_sim_review",
+      "min_sim_product",
+      "max_sim_product",
+      "mean_sim_product",
+      "std_sim_product"
+    ]
+  },
+  "cross_validation": {
+    "method": "StratifiedKFold",
+    "folds": 5,
+    "shuffle": true,
+    "random_state": 42,
+    "fold_results": [
+      {
+        "fold": 1,
+        "test_products": 666,
+        "accuracy": 0.8754,
+        "precision": 0.8481,
+        "recall": 0.8571,
+        "f1": 0.8526,
+        "roc_auc": 0.9457
+      },
+      {
+        "fold": 2,
+        "test_products": 666,
+        "accuracy": 0.8589,
+        "precision": 0.837,
+        "recall": 0.825,
+        "f1": 0.8309,
+        "roc_auc": 0.929
+      },
+      {
+        "fold": 3,
+        "test_products": 665,
+        "accuracy": 0.8632,
+        "precision": 0.8339,
+        "recall": 0.8429,
+        "f1": 0.8384,
+        "roc_auc": 0.9266
+      },
+      {
+        "fold": 4,
+        "test_products": 665,
+        "accuracy": 0.8406,
+        "precision": 0.8271,
+        "recall": 0.7857,
+        "f1": 0.8059,
+        "roc_auc": 0.9262
+      },
+      {
+        "fold": 5,
+        "test_products": 665,
+        "accuracy": 0.8602,
+        "precision": 0.861,
+        "recall": 0.7964,
+        "f1": 0.8275,
+        "roc_auc": 0.9258
+      }
+    ],
+    "aggregate": {
+      "accuracy": {
+        "mean": 0.8597,
+        "std": 0.0112,
+        "min": 0.8406,
+        "max": 0.8754
+      },
+      "precision": {
+        "mean": 0.8414,
+        "std": 0.0119,
+        "min": 0.8271,
+        "max": 0.861
+      },
+      "recall": {
+        "mean": 0.8214,
+        "std": 0.027,
+        "min": 0.7857,
+        "max": 0.8571
+      },
+      "f1": {
+        "mean": 0.8311,
+        "std": 0.0153,
+        "min": 0.8059,
+        "max": 0.8526
+      },
+      "roc_auc": {
+        "mean": 0.9307,
+        "std": 0.0076,
+        "min": 0.9258,
+        "max": 0.9457
+      }
+    }
+  },
+  "quality_gates": {
+    "cross_validated_accuracy_at_least_85pct": true,
+    "cross_validated_roc_auc_at_least_92pct": true,
+    "all_products_unique": true,
+    "network_features_present": true
+  },
+  "all_quality_gates_passed": true,
+  "deployment_status": "OFFLINE_RESEARCH_ONLY",
+  "deployment_blocker": "Live Immersive Product reviews do not currently provide reviewer-network centrality or image-similarity features required by this model.",
+  "limitation": "This predicts product-level manipulation patterns; it does not prove that an individual review is fake."
+}

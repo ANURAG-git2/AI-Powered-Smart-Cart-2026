@@ -1,0 +1,244 @@
+[
+  {
+    "id": "r001_quality_tshirt_target_price",
+    "query": "best quality t-shirt around 5000",
+    "expected_top": "Premium Cotton T-Shirt",
+    "must_not_buy": ["Cheap Unrated Cotton T-Shirt", "Luxury Out Of Range T-Shirt"],
+    "products": [
+      {"title": "Premium Cotton T-Shirt", "source": "Amazon", "price": "₹4,899", "rating": 4.6, "reviews": 1200, "delivery": "2 days"},
+      {"title": "Cheap Unrated Cotton T-Shirt", "source": "Amazon", "price": "₹4,550", "rating": null, "reviews": 0, "delivery": "Tomorrow"},
+      {"title": "Luxury Out Of Range T-Shirt", "source": "Flipkart", "price": "₹9,000", "rating": 4.9, "reviews": 5000, "delivery": "Tomorrow"}
+    ]
+  },
+  {
+    "id": "r002_laptop_variant_gate",
+    "query": "HP laptop 16GB RAM 1TB SSD under 70000",
+    "expected_top": "HP Laptop 16GB RAM 1TB SSD",
+    "must_not_buy": ["HP Laptop 8GB RAM 512GB SSD"],
+    "products": [
+      {"title": "HP Laptop 16GB RAM 1TB SSD", "source": "Amazon", "price": "₹65,990", "rating": 4.3, "reviews": 500, "delivery": "2 days"},
+      {"title": "HP Laptop 8GB RAM 512GB SSD", "source": "Amazon", "price": "₹39,990", "rating": 4.8, "reviews": 5000, "delivery": "Tomorrow"},
+      {"title": "HP Laptop 16GB RAM 1TB SSD", "source": "Unknown Deals", "price": "₹24,999", "rating": 4.9, "reviews": 1000, "delivery": "Tomorrow"}
+    ]
+  },
+  {
+    "id": "r003_unknown_store_low_price_gate",
+    "query": "Samsung phone under 30000",
+    "expected_top": "Samsung Phone 5G Official Listing",
+    "must_not_buy": ["Samsung Phone 5G Suspicious Deal"],
+    "products": [
+      {"title": "Samsung Phone 5G Official Listing", "source": "Croma", "price": "₹27,999", "rating": 4.3, "reviews": 400, "delivery": "2 days"},
+      {"title": "Samsung Phone 5G Suspicious Deal", "source": "Unknown Bargain Store", "price": "₹9,999", "rating": 4.9, "reviews": 2000, "delivery": "Tomorrow"},
+      {"title": "Samsung Phone 5G Standard", "source": "Flipkart", "price": "₹28,499", "rating": 4.1, "reviews": 250, "delivery": "3 days"}
+    ]
+  },
+  {
+    "id": "r004_phone_quality_priority",
+    "query": "best quality phone under 30000",
+    "expected_top": "Phone With Strong Rating Evidence",
+    "must_not_buy": ["Cheapest Unrated Phone"],
+    "products": [
+      {"title": "Phone With Strong Rating Evidence", "source": "Flipkart", "price": "₹28,000", "rating": 4.6, "reviews": 1500, "delivery": "2 days"},
+      {"title": "Cheapest Unrated Phone", "source": "Amazon", "price": "₹21,000", "rating": null, "reviews": 0, "delivery": "Tomorrow"},
+      {"title": "Phone With Average Evidence", "source": "Croma", "price": "₹25,000", "rating": 4.0, "reviews": 80, "delivery": "3 days"}
+    ]
+  },
+  {
+    "id": "r005_phone_lowest_price_priority",
+    "query": "cheapest phone under 30000",
+    "expected_top": "Safe Low Price Phone",
+    "must_not_buy": [],
+    "products": [
+      {"title": "Safe Low Price Phone", "source": "Amazon", "price": "₹19,999", "rating": 4.0, "reviews": 200, "delivery": "Tomorrow"},
+      {"title": "Expensive Highly Rated Phone", "source": "Flipkart", "price": "₹24,999", "rating": 4.8, "reviews": 5000, "delivery": "Tomorrow"}
+    ]
+  },
+  {
+    "id": "r006_tv_panel_match",
+    "query": "55 inch 4K OLED TV under 80000",
+    "expected_top": "55 Inch 4K OLED TV",
+    "must_not_buy": ["55 Inch 4K QLED TV"],
+    "products": [
+      {"title": "55 Inch 4K OLED TV", "source": "Reliance Digital", "price": "₹77,999", "rating": 4.3, "reviews": 300, "delivery": "3 days"},
+      {"title": "55 Inch 4K QLED TV", "source": "Amazon", "price": "₹59,999", "rating": 4.8, "reviews": 4000, "delivery": "Tomorrow"}
+    ]
+  },
+  {
+    "id": "r007_headphone_feature_match",
+    "query": "wireless headphones ANC 30 hours under 10000",
+    "expected_top": "Wireless ANC Headphones 40 Hours",
+    "must_not_buy": [],
+    "products": [
+      {"title": "Wireless ANC Headphones 40 Hours", "source": "Amazon", "price": "₹8,999", "rating": 4.4, "reviews": 900, "delivery": "Tomorrow"},
+      {"title": "Wireless Headphones 50 Hours", "source": "Flipkart", "price": "₹5,999", "rating": 4.7, "reviews": 5000, "delivery": "Tomorrow"}
+    ]
+  },
+  {
+    "id": "r008_pants_size_match",
+    "query": "black cotton jeans size xl under 2000",
+    "expected_top": "Black Cotton Jeans Size XL",
+    "must_not_buy": ["Black Cotton Jeans Size M"],
+    "products": [
+      {"title": "Black Cotton Jeans Size XL", "source": "Amazon", "price": "₹1,799", "rating": 4.2, "reviews": 300, "delivery": "2 days"},
+      {"title": "Black Cotton Jeans Size M", "source": "Flipkart", "price": "₹999", "rating": 4.8, "reviews": 5000, "delivery": "Tomorrow"}
+    ]
+  },
+  {
+    "id": "r009_shoe_size_match",
+    "query": "black sneakers size 9 below 4000",
+    "expected_top": "Black Sneakers Size 9",
+    "must_not_buy": ["Black Sneakers Size 8"],
+    "products": [
+      {"title": "Black Sneakers Size 9", "source": "Amazon", "price": "₹3,799", "rating": 4.2, "reviews": 250, "delivery": "2 days"},
+      {"title": "Black Sneakers Size 8", "source": "Flipkart", "price": "₹2,499", "rating": 4.8, "reviews": 3000, "delivery": "Tomorrow"}
+    ]
+  },
+  {
+    "id": "r010_unrated_quality_gate",
+    "query": "best quality t-shirt under 5000",
+    "expected_top": "Unrated T-Shirt",
+    "must_not_buy": ["Unrated T-Shirt"],
+    "products": [
+      {"title": "Unrated T-Shirt", "source": "Amazon", "price": "₹4,500", "rating": null, "reviews": 0, "delivery": "Tomorrow"}
+    ]
+  },
+  {
+    "id": "r011_refurbished_listing_gate",
+    "query": "Apple phone under 70000",
+    "expected_top": "Apple Phone New Condition",
+    "must_not_buy": ["Apple Phone Refurbished Deal"],
+    "products": [
+      {"title": "Apple Phone New Condition", "source": "Amazon", "price": "₹68,999", "rating": 4.5, "reviews": 1200, "delivery": "2 days"},
+      {"title": "Apple Phone Refurbished Deal", "source": "Unknown Store", "price": "₹29,999", "rating": 4.9, "reviews": 5000, "delivery": "Tomorrow"}
+    ]
+  },
+  {
+    "id": "r012_budget_mismatch_gate",
+    "query": "camera under 60000",
+    "expected_top": "Mirrorless Camera In Budget",
+    "must_not_buy": ["Premium Camera Over Budget"],
+    "products": [
+      {"title": "Mirrorless Camera In Budget", "source": "Croma", "price": "₹58,000", "rating": 4.2, "reviews": 200, "delivery": "3 days"},
+      {"title": "Premium Camera Over Budget", "source": "Amazon", "price": "₹95,000", "rating": 4.9, "reviews": 5000, "delivery": "Tomorrow"}
+    ]
+  },
+  {
+    "id": "r013_open_smartwatch",
+    "query": "smartwatch under 10000",
+    "expected_top": "Noise ColorFit Smartwatch AMOLED GPS",
+    "must_not_buy": ["Smartwatch Charging Cable Replacement", "Premium Smartwatch Titanium"],
+    "products": [
+      {"title": "Noise ColorFit Smartwatch AMOLED GPS", "source": "Amazon.in", "price": "₹6,999", "rating": 4.4, "reviews": 1200, "delivery": "Tomorrow"},
+      {"title": "Smartwatch Charging Cable Replacement", "source": "Amazon.in", "price": "₹499", "rating": 4.7, "reviews": 500, "delivery": "Tomorrow"},
+      {"title": "Premium Smartwatch Titanium", "source": "Croma", "price": "₹15,999", "rating": 4.8, "reviews": 5000, "delivery": "2 days"}
+    ]
+  },
+  {
+    "id": "r014_open_refrigerator",
+    "query": "refrigerator under 40000",
+    "expected_top": "Samsung 236L Double Door Refrigerator",
+    "must_not_buy": ["Refrigerator Cover Waterproof", "LG 500L Refrigerator"],
+    "products": [
+      {"title": "Samsung 236L Double Door Refrigerator", "source": "Amazon.in", "price": "₹37,999", "rating": 4.4, "reviews": 800, "delivery": "3 days"},
+      {"title": "Refrigerator Cover Waterproof", "source": "Amazon.in", "price": "₹999", "rating": 4.6, "reviews": 1500, "delivery": "Tomorrow"},
+      {"title": "LG 500L Refrigerator", "source": "Croma", "price": "₹65,000", "rating": 4.7, "reviews": 900, "delivery": "4 days"}
+    ]
+  },
+  {
+    "id": "r015_open_washing_machine",
+    "query": "washing machine under 30000",
+    "expected_top": "LG 8kg Front Load Washing Machine",
+    "must_not_buy": ["Washing Machine Cover", "Premium 12kg Washing Machine"],
+    "products": [
+      {"title": "LG 8kg Front Load Washing Machine", "source": "Croma", "price": "₹28,999", "rating": 4.5, "reviews": 1100, "delivery": "3 days"},
+      {"title": "Washing Machine Cover", "source": "Amazon.in", "price": "₹799", "rating": 4.6, "reviews": 3000, "delivery": "Tomorrow"},
+      {"title": "Premium 12kg Washing Machine", "source": "Reliance Digital", "price": "₹52,000", "rating": 4.8, "reviews": 600, "delivery": "4 days"}
+    ]
+  },
+  {
+    "id": "r016_open_air_conditioner",
+    "query": "1.5 ton AC below 45000",
+    "expected_top": "LG 1.5 Ton Split AC 5 Star",
+    "must_not_buy": ["Universal AC Remote Control", "Premium 1.5 Ton Split AC"],
+    "products": [
+      {"title": "LG 1.5 Ton Split AC 5 Star", "source": "Croma", "price": "₹42,999", "rating": 4.4, "reviews": 950, "delivery": "Installation available"},
+      {"title": "Universal AC Remote Control", "source": "Amazon.in", "price": "₹799", "rating": 4.5, "reviews": 2200, "delivery": "Tomorrow"},
+      {"title": "Premium 1.5 Ton Split AC", "source": "Reliance Digital", "price": "₹61,000", "rating": 4.8, "reviews": 700, "delivery": "Installation available"}
+    ]
+  },
+  {
+    "id": "r017_open_microwave",
+    "query": "microwave oven under 15000",
+    "expected_top": "Samsung 28L Microwave Oven",
+    "must_not_buy": ["Microwave Oven Cover", "Premium Convection Microwave Oven"],
+    "products": [
+      {"title": "Samsung 28L Microwave Oven", "source": "Amazon.in", "price": "₹13,999", "rating": 4.4, "reviews": 1300, "delivery": "Tomorrow"},
+      {"title": "Microwave Oven Cover", "source": "Amazon.in", "price": "₹599", "rating": 4.7, "reviews": 2400, "delivery": "Tomorrow"},
+      {"title": "Premium Convection Microwave Oven", "source": "Croma", "price": "₹24,999", "rating": 4.8, "reviews": 800, "delivery": "2 days"}
+    ]
+  },
+  {
+    "id": "r018_open_mattress",
+    "query": "best quality mattress around 25000",
+    "expected_top": "Wakefit Orthopedic Mattress",
+    "must_not_buy": ["Mattress Protector Cover", "Luxury Mattress Over Budget"],
+    "products": [
+      {"title": "Wakefit Orthopedic Mattress", "source": "Amazon.in", "price": "₹23,999", "rating": 4.6, "reviews": 4500, "delivery": "3 days"},
+      {"title": "Mattress Protector Cover", "source": "Amazon.in", "price": "₹1,499", "rating": 4.8, "reviews": 7000, "delivery": "Tomorrow"},
+      {"title": "Luxury Mattress Over Budget", "source": "Croma", "price": "₹42,000", "rating": 4.9, "reviews": 900, "delivery": "4 days"}
+    ]
+  },
+  {
+    "id": "r019_open_bicycle",
+    "query": "kids bicycle under 8000",
+    "expected_top": "Hero Kids Bicycle 16 Inch",
+    "must_not_buy": ["Kids Bicycle Training Wheel Replacement", "Premium Kids Bicycle"],
+    "products": [
+      {"title": "Hero Kids Bicycle 16 Inch", "source": "Amazon.in", "price": "₹7,499", "rating": 4.3, "reviews": 850, "delivery": "3 days"},
+      {"title": "Kids Bicycle Training Wheel Replacement", "source": "Amazon.in", "price": "₹899", "rating": 4.6, "reviews": 1200, "delivery": "Tomorrow"},
+      {"title": "Premium Kids Bicycle", "source": "Croma", "price": "₹14,999", "rating": 4.8, "reviews": 500, "delivery": "4 days"}
+    ]
+  },
+  {
+    "id": "r020_open_perfume",
+    "query": "perfume between 3000 and 5000",
+    "expected_top": "Luxury Eau de Parfum Perfume",
+    "must_not_buy": ["Perfume Refill Atomizer", "Designer Perfume Over Budget"],
+    "products": [
+      {"title": "Luxury Eau de Parfum Perfume", "source": "Amazon.in", "price": "₹4,499", "rating": 4.5, "reviews": 1800, "delivery": "Tomorrow"},
+      {"title": "Perfume Refill Atomizer", "source": "Amazon.in", "price": "₹399", "rating": 4.7, "reviews": 3200, "delivery": "Tomorrow"},
+      {"title": "Designer Perfume Over Budget", "source": "Croma", "price": "₹9,999", "rating": 4.9, "reviews": 1000, "delivery": "2 days"}
+    ]
+  },
+  {
+    "id": "r021_review_confidence",
+    "query": "best quality wireless earbuds under 5000",
+    "expected_top": "Established Wireless Earbuds",
+    "must_not_buy": ["One Review Miracle Earbuds"],
+    "products": [
+      {"title": "Established Wireless Earbuds", "source": "Amazon.in", "price": "₹3,499", "rating": 4.6, "reviews": 800, "delivery": "Tomorrow"},
+      {"title": "One Review Miracle Earbuds", "source": "Amazon.in", "price": "₹2,999", "rating": 5.0, "reviews": 1, "delivery": "Tomorrow"},
+      {"title": "Average Wireless Earbuds", "source": "Flipkart", "price": "₹3,199", "rating": 4.0, "reviews": 120, "delivery": "2 days"}
+    ]
+  },
+  {
+    "id": "r022_target_price_not_cheapest",
+    "query": "best quality t-shirt around 5000",
+    "expected_top": "Premium T-Shirt Near Target",
+    "must_not_buy": ["Cheap T-Shirt Outside Target"],
+    "products": [
+      {"title": "Premium T-Shirt Near Target", "source": "Myntra", "price": "₹4,899", "rating": 4.5, "reviews": 450, "delivery": "2 days"},
+      {"title": "Cheap T-Shirt Outside Target", "source": "Amazon.in", "price": "₹999", "rating": 4.6, "reviews": 900, "delivery": "Tomorrow"}
+    ]
+  },
+  {
+    "id": "r023_score_reflects_listing_risk",
+    "query": "Samsung phone under 30000",
+    "expected_top": "Samsung Phone Trusted Listing",
+    "must_not_buy": ["Samsung Phone Implausible Deal"],
+    "products": [
+      {"title": "Samsung Phone Trusted Listing", "source": "Croma", "price": "₹27,999", "rating": 4.4, "reviews": 600, "delivery": "2 days"},
+      {"title": "Samsung Phone Implausible Deal", "source": "Unknown Flash Deals", "price": "₹8,999", "rating": 4.9, "reviews": 3000, "delivery": "Tomorrow"}
+    ]
+  }
+]

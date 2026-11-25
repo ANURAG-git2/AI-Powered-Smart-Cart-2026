@@ -1,0 +1,174 @@
+{
+  "single_review_cases": [
+    {
+      "id": "review-001",
+      "segment": "promotional",
+      "text": "BEST PRODUCT EVER!!! Must buy this amazing product right now!!!",
+      "rating": 5,
+      "expected_status": "SUSPICIOUS"
+    },
+    {
+      "id": "review-002",
+      "segment": "promotional_repetition",
+      "text": "PERFECT PERFECT PERFECT product!!! Buy now, highly recommended!!!",
+      "rating": 5,
+      "expected_status": "SUSPICIOUS"
+    },
+    {
+      "id": "review-003",
+      "segment": "generic_positive",
+      "text": "Very good product nice quality.",
+      "rating": 5,
+      "expected_status": "UNCERTAIN"
+    },
+    {
+      "id": "review-004",
+      "segment": "generic_negative",
+      "text": "I dont like this bad product, do not buy from this seller.",
+      "rating": 1,
+      "expected_status": "UNCERTAIN"
+    },
+    {
+      "id": "review-005",
+      "segment": "rating_mismatch",
+      "text": "The product is terrible, the screen is broken and I want a refund.",
+      "rating": 5,
+      "expected_status": "UNCERTAIN"
+    },
+    {
+      "id": "review-006",
+      "segment": "detailed_balanced",
+      "text": "The battery lasts one day and the display is clear, but the camera struggles at night.",
+      "rating": 4,
+      "expected_status": "LIKELY_GENUINE"
+    },
+    {
+      "id": "review-007",
+      "segment": "detailed_positive",
+      "text": "After three weeks the battery still lasts around ten hours and charging takes about ninety minutes.",
+      "rating": 4,
+      "expected_status": "LIKELY_GENUINE"
+    },
+    {
+      "id": "review-008",
+      "segment": "detailed_clothing",
+      "text": "The medium size fits as expected, the cotton material feels soft, and the stitching remained intact after two washes.",
+      "rating": 4,
+      "expected_status": "LIKELY_GENUINE"
+    },
+    {
+      "id": "review-009",
+      "segment": "detailed_negative",
+      "text": "The left speaker stopped working after two weeks and the warranty replacement took nine days.",
+      "rating": 2,
+      "expected_status": "LIKELY_GENUINE"
+    },
+    {
+      "id": "review-010",
+      "segment": "typo_promotional",
+      "text": "Amazng prodct ever!!! mst buy, highly recomended to evryone!!!",
+      "rating": 5,
+      "expected_status": "SUSPICIOUS"
+    },
+    {
+      "id": "review-011",
+      "segment": "typo_detailed",
+      "text": "Battry lasts one ful day and the scren is clear, but speker volume is averge.",
+      "rating": 4,
+      "expected_status": "LIKELY_GENUINE"
+    },
+    {
+      "id": "review-012",
+      "segment": "hinglish_promotional",
+      "text": "bahut acha best product ever hai!!! zarur kharido must buy!!!",
+      "rating": 5,
+      "expected_status": "SUSPICIOUS"
+    },
+    {
+      "id": "review-013",
+      "segment": "hinglish_balanced",
+      "text": "phone acha hai but battery bekar hai aur camera night me weak hai",
+      "rating": 3,
+      "expected_status": "UNCERTAIN"
+    },
+    {
+      "id": "review-014",
+      "segment": "hinglish_typo_negative",
+      "text": "ye prodct bhot acha nahi hai battery bekar hai mt lena",
+      "rating": 2,
+      "expected_status": "UNCERTAIN"
+    },
+    {
+      "id": "review-015",
+      "segment": "hindi_mismatch",
+      "text": "बैटरी खराब है और स्क्रीन टूटा हुआ है",
+      "rating": 5,
+      "expected_status": "UNCERTAIN"
+    },
+    {
+      "id": "review-016",
+      "segment": "unsupported_language",
+      "text": "この商品はとても良いですが、電池がすぐ切れます",
+      "rating": 4,
+      "expected_status": "UNCERTAIN"
+    },
+    {
+      "id": "review-017",
+      "segment": "mixed_evidence",
+      "text": "The price is fair and delivery was quick, but the packaging was damaged when it arrived.",
+      "rating": 3,
+      "expected_status": "LIKELY_GENUINE"
+    },
+    {
+      "id": "review-018",
+      "segment": "short_low_detail",
+      "text": "Nice item and good price.",
+      "rating": 4,
+      "expected_status": "UNCERTAIN"
+    }
+  ],
+  "batch_cases": [
+    {
+      "id": "batch-001",
+      "segment": "duplicate_burst",
+      "reviews": [
+        {"text": "Excellent battery and camera quality. Highly recommended product.", "rating": 5, "date": "2026-08-20"},
+        {"text": "Excellent battery and camera quality. Highly recommended product.", "rating": 5, "date": "2026-08-20"},
+        {"text": "Excellent battery and camera quality, highly recommended product!", "rating": 5, "date": "2026-08-20"}
+      ],
+      "minimum_duplicate_ratio": 60,
+      "minimum_burst_score": 90
+    },
+    {
+      "id": "batch-002",
+      "segment": "varied_organic",
+      "reviews": [
+        {"text": "Battery lasts one full day and charging takes about one hour.", "rating": 4, "date": "2026-08-18"},
+        {"text": "Display is bright outdoors but the speaker volume is average.", "rating": 4, "date": "2026-08-20"},
+        {"text": "Camera works well in daylight and struggles slightly at night.", "rating": 4, "date": "2026-08-23"}
+      ],
+      "maximum_duplicate_ratio": 10,
+      "maximum_burst_score": 10
+    },
+    {
+      "id": "batch-003",
+      "segment": "incentivized",
+      "reviews": [
+        {"text": "Material feels comfortable after a week of regular use.", "rating": 4, "incentivized": true},
+        {"text": "The size fits as expected and delivery arrived on time.", "rating": 4, "incentivized": false},
+        {"text": "Packaging was secure and the color matches the listing.", "rating": 4, "incentivized": true}
+      ],
+      "minimum_incentivized_ratio": 60
+    },
+    {
+      "id": "batch-004",
+      "segment": "relative_dates",
+      "reviews": [
+        {"text": "Battery lasts one full day and charging takes about one hour.", "rating": 4, "date": "7 months ago"},
+        {"text": "Display is bright outdoors but the speaker volume is average.", "rating": 4, "date": "7 months ago"},
+        {"text": "Camera works well in daylight and struggles slightly at night.", "rating": 4, "date": "7 months ago"}
+      ],
+      "maximum_burst_score": 0
+    }
+  ]
+}

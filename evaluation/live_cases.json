@@ -1,0 +1,84 @@
+[
+  {
+    "id": "live01",
+    "query": "best laptop 16GB RAM 512GB SSD under 60000",
+    "expected_category": "laptop",
+    "price_max": 60000,
+    "relevant_any": ["laptop", "notebook", "ultrabook", "aspire", "vivobook", "ideapad", "thinkpad", "macbook"],
+    "forbidden": ["charger", "cover", "case", "sleeve", "screen guard", "laptop stand"]
+  },
+  {
+    "id": "live02",
+    "query": "best camera phone under 30000",
+    "expected_category": "phone",
+    "price_max": 30000,
+    "relevant_any": ["phone", "smartphone", "galaxy", "redmi", "realme", "oneplus", "pixel", "moto", "motorola", "vivo", "oppo", "iqoo", "nothing"],
+    "forbidden": ["cover", "case", "tempered", "screen guard", "charger", "charging cable"]
+  },
+  {
+    "id": "live03",
+    "query": "43 inch smart TV under 40000",
+    "expected_category": "television",
+    "price_max": 40000,
+    "relevant_any": ["tv", "television"],
+    "forbidden": ["remote", "wall mount", "cover", "screen protector"]
+  },
+  {
+    "id": "live04",
+    "query": "wireless headphones with ANC under 10000",
+    "expected_category": "headphones",
+    "price_max": 10000,
+    "relevant_any": ["headphone", "headphones", "earphone", "earphones", "earbud", "earbuds", "headset"],
+    "forbidden": ["ear pad", "earpad", "replacement cable", "carry case"]
+  },
+  {
+    "id": "live05",
+    "query": "best quality t-shirt around 5000",
+    "expected_category": "tshirt",
+    "price_min": 4500,
+    "price_max": 5500,
+    "expected_preference": "QUALITY",
+    "relevant_any": ["t-shirt", "tshirt", "tee", "polo"],
+    "forbidden": ["sticker", "print service", "heat transfer"]
+  },
+  {
+    "id": "live06",
+    "query": "men black cotton pants under 2500",
+    "expected_category": "pants",
+    "price_max": 2500,
+    "relevant_any": ["pant", "pants", "trouser", "trousers", "jean", "jeans", "jogger", "joggers", "cargo", "chino"],
+    "forbidden": ["belt", "buckle"]
+  },
+  {
+    "id": "live07",
+    "query": "running shoes under 6000",
+    "expected_category": "shoes",
+    "price_max": 6000,
+    "relevant_any": ["shoe", "shoes", "sneaker", "sneakers", "running"],
+    "forbidden": ["shoelace", "shoe lace", "insole", "cleaner"]
+  },
+  {
+    "id": "live08",
+    "query": "mirrorless camera under 50000",
+    "expected_category": "camera",
+    "price_max": 50000,
+    "relevant_any": ["camera", "dslr", "mirrorless", "eos", "lumix", "alpha", "olympus", "nikon", "canon"],
+    "forbidden": ["camera bag", "battery", "charger", "lens cap", "strap"]
+  },
+  {
+    "id": "live09",
+    "query": "50000 ke andar achha laptop dikhao",
+    "expected_category": "laptop",
+    "price_max": 50000,
+    "relevant_any": ["laptop", "notebook", "ultrabook", "aspire", "vivobook", "ideapad", "thinkpad", "macbook"],
+    "forbidden": ["charger", "cover", "case", "sleeve", "screen guard", "laptop stand"]
+  },
+  {
+    "id": "live10",
+    "query": "ihava pent under 2000",
+    "expected_category": "pants",
+    "price_max": 2000,
+    "relevant_any": ["pant", "pants", "trouser", "trousers", "jean", "jeans", "jogger", "joggers", "cargo", "chino"],
+    "forbidden": ["belt", "buckle"]
+  }
+]

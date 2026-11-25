@@ -1,0 +1,100 @@
+{"id":"q001","query":"HP laptop under 70000","category":"laptop","price":["MAXIMUM",null,70000],"required":["brand"]}
+{"id":"q002","query":"hp leptop 16GB rem 1TB SSD 70k ke andar","category":"laptop","price":["MAXIMUM",null,70000],"required":["brand","ram_gb","storage_gb","storage_type"]}
+{"id":"q003","query":"एचपी लैपटॉप 8 gb रैम 512 gb एसएसडी 50000 के अंदर","category":"laptop","price":["MAXIMUM",null,50000],"required":["brand","ram_gb","storage_gb","storage_type"]}
+{"id":"q004","query":"Dell notebook below 60000","category":"laptop","price":["MAXIMUM",null,60000],"required":["brand"]}
+{"id":"q005","query":"best quality laptop around 80000","category":"laptop","price":["AROUND",72000,88000],"preference":"QUALITY"}
+{"id":"q006","query":"cheapest asus laptop within 50000","category":"laptop","price":["MAXIMUM",null,50000],"preference":"LOWEST_PRICE","required":["brand"]}
+{"id":"q007","query":"Apple laptop under 1.5 lakh","category":"laptop","price":["MAXIMUM",null,150000],"required":["brand"]}
+{"id":"q008","query":"Lenovo laptop between 50000 and 70000","category":"laptop","price":["RANGE",50000,70000],"required":["brand"]}
+{"id":"q009","query":"Samsung phone under 30000","category":"phone","price":["MAXIMUM",null,30000],"required":["brand"]}
+{"id":"q010","query":"mobail 8GB ram 256GB storage 5G 30k ke andar","category":"phone","price":["MAXIMUM",null,30000],"required":["ram_gb","storage_gb","network"]}
+{"id":"q011","query":"फोन 5000 mah battery 50 mp camera 25000 के अंदर","category":"phone","price":["MAXIMUM",null,25000],"required":["battery_mah","camera_mp"]}
+{"id":"q012","query":"best quality OnePlus smartphone around 40000","category":"phone","price":["AROUND",36000,44000],"preference":"QUALITY","required":["brand"]}
+{"id":"q013","query":"cheapest 5G mobile below 15000","category":"phone","price":["MAXIMUM",null,15000],"preference":"LOWEST_PRICE","required":["network"]}
+{"id":"q014","query":"Apple phone between 60000 and 90000","category":"phone","price":["RANGE",60000,90000],"required":["brand"]}
+{"id":"q015","query":"redmi fone 6GB RAM 128GB storage in 20000","category":"phone","price":["MAXIMUM",null,20000],"required":["brand","ram_gb","storage_gb"]}
+{"id":"q016","query":"premium camera phone under 50000","category":"phone","price":["MAXIMUM",null,50000],"preference":"QUALITY"}
+{"id":"q017","query":"tablet under 25000","category":"tablet","price":["MAXIMUM",null,25000]}
+{"id":"q018","query":"Samsung tab 8GB RAM 128GB storage under 35000","category":"tablet","price":["MAXIMUM",null,35000],"required":["brand","ram_gb","storage_gb"]}
+{"id":"q019","query":"best quality iPad around 50000","category":"tablet","price":["AROUND",45000,55000],"preference":"QUALITY"}
+{"id":"q020","query":"5G tablet below 30000","category":"tablet","price":["MAXIMUM",null,30000],"required":["network"]}
+{"id":"q021","query":"टैबलेट 10 inch 20000 के अंदर","category":"tablet","price":["MAXIMUM",null,20000],"required":["screen_inches"]}
+{"id":"q022","query":"cheapest Lenovo tablet within 18000","category":"tablet","price":["MAXIMUM",null,18000],"preference":"LOWEST_PRICE","required":["brand"]}
+{"id":"q023","query":"Apple ipad between 40000 and 60000","category":"tablet","price":["RANGE",40000,60000],"required":["brand"]}
+{"id":"q024","query":"premium tablet 256GB storage under 70000","category":"tablet","price":["MAXIMUM",null,70000],"preference":"QUALITY","required":["storage_gb"]}
+{"id":"q025","query":"55 inch 4K OLED tv under 80000","category":"television","price":["MAXIMUM",null,80000],"required":["screen_inches","resolution","panel_type"]}
+{"id":"q026","query":"Samsung television below 50000","category":"television","price":["MAXIMUM",null,50000],"required":["brand"]}
+{"id":"q027","query":"best quality 65 inch QLED TV around 100000","category":"television","price":["AROUND",90000,110000],"preference":"QUALITY","required":["screen_inches","panel_type"]}
+{"id":"q028","query":"टीवी 43 inch 4k 35000 के अंदर","category":"television","price":["MAXIMUM",null,35000],"required":["screen_inches","resolution"]}
+{"id":"q029","query":"cheapest LG smart tv under 30000","category":"television","price":["MAXIMUM",null,30000],"preference":"LOWEST_PRICE","required":["brand"]}
+{"id":"q030","query":"Sony OLED television between 90000 and 130000","category":"television","price":["RANGE",90000,130000],"required":["brand","panel_type"]}
+{"id":"q031","query":"32 inch HD tv in 15000","category":"television","price":["MAXIMUM",null,15000],"required":["screen_inches","resolution"]}
+{"id":"q032","query":"premium 8K television under 300000","category":"television","price":["MAXIMUM",null,300000],"preference":"QUALITY","required":["resolution"]}
+{"id":"q033","query":"wireless headphones ANC 30 hours under 10000","category":"headphones","price":["MAXIMUM",null,10000],"required":["anc","battery_hours","connectivity"]}
+{"id":"q034","query":"best quality Sony headphones around 20000","category":"headphones","price":["AROUND",18000,22000],"preference":"QUALITY","required":["brand"]}
+{"id":"q035","query":"हेडफोन 5000 के अंदर","category":"headphones","price":["MAXIMUM",null,5000]}
+{"id":"q036","query":"cheapest bluetooth earbuds below 3000","category":"headphones","price":["MAXIMUM",null,3000],"preference":"LOWEST_PRICE","required":["connectivity"]}
+{"id":"q037","query":"wired over ear headset under 5000","category":"headphones","price":["MAXIMUM",null,5000],"required":["connectivity","form_factor"]}
+{"id":"q038","query":"Boat earphones between 1000 and 2500","category":"headphones","price":["RANGE",1000,2500],"required":["brand"]}
+{"id":"q039","query":"premium ANC earbuds in 15000","category":"headphones","price":["MAXIMUM",null,15000],"preference":"QUALITY","required":["anc"]}
+{"id":"q040","query":"headfone wireless 50 hours under 7000","category":"headphones","price":["MAXIMUM",null,7000],"required":["connectivity","battery_hours"]}
+{"id":"q041","query":"Canon camera under 60000","category":"camera","price":["MAXIMUM",null,60000],"required":["brand"]}
+{"id":"q042","query":"best quality mirrorless camera around 100000","category":"camera","price":["AROUND",90000,110000],"preference":"QUALITY"}
+{"id":"q043","query":"कैमरा 50000 के अंदर","category":"camera","price":["MAXIMUM",null,50000]}
+{"id":"q044","query":"cheapest Nikon DSLR below 45000","category":"camera","price":["MAXIMUM",null,45000],"preference":"LOWEST_PRICE","required":["brand"]}
+{"id":"q045","query":"Sony 24 MP camera under 90000","category":"camera","price":["MAXIMUM",null,90000],"required":["brand","camera_mp"]}
+{"id":"q046","query":"Canon camera between 70000 and 100000","category":"camera","price":["RANGE",70000,100000],"required":["brand"]}
+{"id":"q047","query":"premium 4K camera in 120000","category":"camera","price":["MAXIMUM",null,120000],"preference":"QUALITY","required":["resolution"]}
+{"id":"q048","query":"mirrorless camera near 80000","category":"camera","price":["AROUND",72000,88000]}
+{"id":"q049","query":"black cotton jeans size xl under 2000","category":"pants","price":["MAXIMUM",null,2000],"required":["color","material","clothing_size"]}
+{"id":"q050","query":"ihava pent","category":"pants"}
+{"id":"q051","query":"men slim fit trousers waist 32 under 2500","category":"pants","price":["MAXIMUM",null,2500],"required":["audience","fit","waist_inches"]}
+{"id":"q052","query":"महिला नीला पैंट 2000 के अंदर","category":"pants","price":["MAXIMUM",null,2000],"required":["color"]}
+{"id":"q053","query":"best quality denim jeans around 4000","category":"pants","price":["AROUND",3600,4400],"preference":"QUALITY","required":["material"]}
+{"id":"q054","query":"cheapest cargo pants below 1500","category":"pants","price":["MAXIMUM",null,1500],"preference":"LOWEST_PRICE"}
+{"id":"q055","query":"women linen trousers between 2500 and 4000","category":"pants","price":["RANGE",2500,4000],"required":["audience","material"]}
+{"id":"q056","query":"regular fit chinos size large in 3000","category":"pants","price":["MAXIMUM",null,3000],"required":["fit","clothing_size"]}
+{"id":"q057","query":"t-shirt best quality in 5000","category":"tshirt","price":["MAXIMUM",null,5000],"preference":"QUALITY"}
+{"id":"q058","query":"best quality t-shirt around 5000","category":"tshirt","price":["AROUND",4500,5500],"preference":"QUALITY"}
+{"id":"q059","query":"black cotton tshirt size xl under 1500","category":"tshirt","price":["MAXIMUM",null,1500],"required":["color","material","clothing_size"]}
+{"id":"q060","query":"men oversized tee below 2000","category":"tshirt","price":["MAXIMUM",null,2000],"required":["audience","fit"]}
+{"id":"q061","query":"cheapest white tshirt under 500","category":"tshirt","price":["MAXIMUM",null,500],"preference":"LOWEST_PRICE","required":["color"]}
+{"id":"q062","query":"women premium t-shirt between 2000 and 3500","category":"tshirt","price":["RANGE",2000,3500],"preference":"QUALITY","required":["audience"]}
+{"id":"q063","query":"लाल टी शर्ट 1000 के अंदर","category":"tshirt","price":["MAXIMUM",null,1000],"required":["color"]}
+{"id":"q064","query":"linen tee near 3000","category":"tshirt","price":["AROUND",2700,3300],"required":["material"]}
+{"id":"q065","query":"formal shirt under 2500","category":"shirt","price":["MAXIMUM",null,2500]}
+{"id":"q066","query":"blue cotton shirt size large in 3000","category":"shirt","price":["MAXIMUM",null,3000],"required":["color","material","clothing_size"]}
+{"id":"q067","query":"best quality men linen shirt around 5000","category":"shirt","price":["AROUND",4500,5500],"preference":"QUALITY","required":["audience","material"]}
+{"id":"q068","query":"cheapest white shirt below 1000","category":"shirt","price":["MAXIMUM",null,1000],"preference":"LOWEST_PRICE","required":["color"]}
+{"id":"q069","query":"women oversized shirt between 1500 and 3000","category":"shirt","price":["RANGE",1500,3000],"required":["audience","fit"]}
+{"id":"q070","query":"शर्ट 2000 के अंदर","category":"shirt","price":["MAXIMUM",null,2000]}
+{"id":"q071","query":"black slim fit shirt under 3500","category":"shirt","price":["MAXIMUM",null,3500],"required":["color","fit"]}
+{"id":"q072","query":"premium silk shirt near 6000","category":"shirt","price":["AROUND",5400,6600],"preference":"QUALITY","required":["material"]}
+{"id":"q073","query":"women dress under 5000","category":"dress","price":["MAXIMUM",null,5000],"required":["audience"]}
+{"id":"q074","query":"best quality silk saree around 10000","category":"dress","price":["AROUND",9000,11000],"preference":"QUALITY","required":["material"]}
+{"id":"q075","query":"red kurti size xl below 2500","category":"dress","price":["MAXIMUM",null,2500],"required":["color","clothing_size"]}
+{"id":"q076","query":"cheapest cotton kurta under 1200","category":"dress","price":["MAXIMUM",null,1200],"preference":"LOWEST_PRICE","required":["material"]}
+{"id":"q077","query":"महिला ड्रेस 3000 के अंदर","category":"dress","price":["MAXIMUM",null,3000]}
+{"id":"q078","query":"lehenga between 8000 and 15000","category":"dress","price":["RANGE",8000,15000]}
+{"id":"q079","query":"premium linen dress near 7000","category":"dress","price":["AROUND",6300,7700],"preference":"QUALITY","required":["material"]}
+{"id":"q080","query":"black large kurti in 2000","category":"dress","price":["MAXIMUM",null,2000],"required":["color","clothing_size"]}
+{"id":"q081","query":"Nike shoes under 5000","category":"shoes","price":["MAXIMUM",null,5000],"required":["brand"]}
+{"id":"q082","query":"best quality leather shoes around 8000","category":"shoes","price":["AROUND",7200,8800],"preference":"QUALITY","required":["material"]}
+{"id":"q083","query":"black sneakers size 9 below 4000","category":"shoes","price":["MAXIMUM",null,4000],"required":["color","shoe_size"]}
+{"id":"q084","query":"जूते 3000 के अंदर","category":"shoes","price":["MAXIMUM",null,3000]}
+{"id":"q085","query":"cheapest Adidas shoes under 2500","category":"shoes","price":["MAXIMUM",null,2500],"preference":"LOWEST_PRICE","required":["brand"]}
+{"id":"q086","query":"women white sneakers between 3000 and 5000","category":"shoes","price":["RANGE",3000,5000],"required":["audience","color"]}
+{"id":"q087","query":"men leather shoe near 6000","category":"shoes","price":["AROUND",5400,6600],"required":["audience","material"]}
+{"id":"q088","query":"premium Puma sneakers in 7000","category":"shoes","price":["MAXIMUM",null,7000],"preference":"QUALITY","required":["brand"]}
+{"id":"q089","query":"kids clothing under 2000","category":"clothing","price":["MAXIMUM",null,2000],"required":["audience"]}
+{"id":"q090","query":"best quality cotton clothes around 5000","category":"clothing","price":["AROUND",4500,5500],"preference":"QUALITY","required":["material"]}
+{"id":"q091","query":"कपड़े 3000 के अंदर","category":"clothing","price":["MAXIMUM",null,3000]}
+{"id":"q092","query":"cheapest women clothing below 1500","category":"clothing","price":["MAXIMUM",null,1500],"preference":"LOWEST_PRICE","required":["audience"]}
+{"id":"q093","query":"smartwatch under 10000","category":null,"subject":"smartwatch","price":["MAXIMUM",null,10000]}
+{"id":"q094","query":"best refrigerator around 40000","category":null,"subject":"refrigerator","price":["AROUND",36000,44000]}
+{"id":"q095","query":"washing machine under 30000","category":null,"subject":"washing machine","price":["MAXIMUM",null,30000]}
+{"id":"q096","query":"1.5 ton AC below 45000","category":null,"subject":"1.5 ton ac","price":["MAXIMUM",null,45000]}
+{"id":"q097","query":"microwave oven in 15000","category":null,"subject":"microwave oven","price":["MAXIMUM",null,15000]}
+{"id":"q098","query":"best quality mattress around 25000","category":null,"subject":"mattress","price":["AROUND",22500,27500],"preference":"QUALITY"}
+{"id":"q099","query":"kids bicycle under 8000","category":null,"subject":"kids bicycle","price":["MAXIMUM",null,8000]}
+{"id":"q100","query":"perfume between 3000 and 5000","category":null,"subject":"perfume","price":["RANGE",3000,5000]}

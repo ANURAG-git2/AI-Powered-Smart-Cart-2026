@@ -1,0 +1,174 @@
+{
+  "model_type": "TF-IDF + Logistic Regression",
+  "ann_used": false,
+  "selected_candidate": "word_full_13_c2",
+  "candidate_validation_metrics": {
+    "word_full_c05": {
+      "accuracy": 0.7073,
+      "precision_suspicious": 0.6619,
+      "recall_suspicious": 0.7422,
+      "f1_suspicious": 0.6997,
+      "roc_auc": 0.7817,
+      "typo_accuracy": 0.7007,
+      "typo_f1_suspicious": 0.7023,
+      "typo_roc_auc": 0.7732,
+      "selection_score": 0.7005
+    },
+    "word_full_c1": {
+      "accuracy": 0.7118,
+      "precision_suspicious": 0.668,
+      "recall_suspicious": 0.7413,
+      "f1_suspicious": 0.7027,
+      "roc_auc": 0.7862,
+      "typo_accuracy": 0.7068,
+      "typo_f1_suspicious": 0.7049,
+      "typo_roc_auc": 0.7778,
+      "selection_score": 0.7034
+    },
+    "word_full_c2": {
+      "accuracy": 0.7109,
+      "precision_suspicious": 0.6697,
+      "recall_suspicious": 0.7324,
+      "f1_suspicious": 0.6996,
+      "roc_auc": 0.7876,
+      "typo_accuracy": 0.7052,
+      "typo_f1_suspicious": 0.7013,
+      "typo_roc_auc": 0.7792,
+      "selection_score": 0.7001
+    },
+    "word_full_13_c1": {
+      "accuracy": 0.7109,
+      "precision_suspicious": 0.6557,
+      "recall_suspicious": 0.7814,
+      "f1_suspicious": 0.7131,
+      "roc_auc": 0.7877,
+      "typo_accuracy": 0.6974,
+      "typo_f1_suspicious": 0.7074,
+      "typo_roc_auc": 0.779,
+      "selection_score": 0.7114
+    },
+    "word_full_13_c2": {
+      "accuracy": 0.7146,
+      "precision_suspicious": 0.6606,
+      "recall_suspicious": 0.7797,
+      "f1_suspicious": 0.7152,
+      "roc_auc": 0.7897,
+      "typo_accuracy": 0.6999,
+      "typo_f1_suspicious": 0.7058,
+      "typo_roc_auc": 0.781,
+      "selection_score": 0.7124
+    },
+    "word_stopwords_c1": {
+      "accuracy": 0.6855,
+      "precision_suspicious": 0.637,
+      "recall_suspicious": 0.7342,
+      "f1_suspicious": 0.6821,
+      "roc_auc": 0.7545,
+      "typo_accuracy": 0.672,
+      "typo_f1_suspicious": 0.6636,
+      "typo_roc_auc": 0.7357,
+      "selection_score": 0.6765
+    },
+    "word_char_c1": {
+      "accuracy": 0.7109,
+      "precision_suspicious": 0.673,
+      "recall_suspicious": 0.7217,
+      "f1_suspicious": 0.6965,
+      "roc_auc": 0.7798,
+      "typo_accuracy": 0.6999,
+      "typo_f1_suspicious": 0.6806,
+      "typo_roc_auc": 0.7718,
+      "selection_score": 0.6917
+    },
+    "word_full_char_c1": {
+      "accuracy": 0.7138,
+      "precision_suspicious": 0.6761,
+      "recall_suspicious": 0.7244,
+      "f1_suspicious": 0.6994,
+      "roc_auc": 0.7885,
+      "typo_accuracy": 0.7068,
+      "typo_f1_suspicious": 0.6903,
+      "typo_roc_auc": 0.7822,
+      "selection_score": 0.6967
+    }
+  },
+  "baseline_before_retraining": {
+    "model_type": "TF-IDF + Logistic Regression",
+    "dataset_rows": 15000,
+    "accuracy": 0.7254,
+    "f1_suspicious": 0.7398,
+    "roc_auc": 0.7938
+  },
+  "dataset_rows_after_deduplication": 15000,
+  "train_rows": 11682,
+  "test_rows": 3318,
+  "train_products": 2010,
+  "test_products": 503,
+  "accuracy": 0.7263,
+  "precision_suspicious": 0.7009,
+  "recall_suspicious": 0.7873,
+  "f1_suspicious": 0.7416,
+  "roc_auc": 0.7935,
+  "typo_robustness": {
+    "accuracy": 0.7164,
+    "precision_suspicious": 0.6821,
+    "recall_suspicious": 0.8079,
+    "f1_suspicious": 0.7397,
+    "roc_auc": 0.7864
+  },
+  "confusion_matrix": [
+    [
+      1107,
+      556
+    ],
+    [
+      352,
+      1303
+    ]
+  ],
+  "classification_report": {
+    "likely_genuine": {
+      "precision": 0.7587388622344071,
+      "recall": 0.6656644618159951,
+      "f1-score": 0.709160794362588,
+      "support": 1663.0
+    },
+    "suspicious": {
+      "precision": 0.7009144701452393,
+      "recall": 0.7873111782477341,
+      "f1-score": 0.7416050085372795,
+      "support": 1655.0
+    },
+    "accuracy": 0.7263411693791441,
+    "macro avg": {
+      "precision": 0.7298266661898232,
+      "recall": 0.7264878200318646,
+      "f1-score": 0.7253829014499338,
+      "support": 3318.0
+    },
+    "weighted avg": {
+      "precision": 0.7298963761260367,
+      "recall": 0.7263411693791441,
+      "f1-score": 0.7253437884732313,
+      "support": 3318.0
+    }
+  },
+  "decision_policy": {
+    "likely_genuine_max": 0.35,
+    "text_led_weights": {
+      "text": 0.8,
+      "behaviour": 0.2
+    },
+    "behaviour_led_weights": {
+      "text": 0.35,
+      "behaviour": 0.65
+    },
+    "corroborated_suspicious_min": 0.65,
+    "text_only_suspicious_min": 0.8,
+    "strong_behaviour_min": 0.75,
+    "strong_behaviour_combined_min": 0.55,
+    "policy_note": "Borderline text-model scores require supporting behaviour evidence; otherwise the result remains uncertain."
+  },
+  "evaluation_policy": "Candidate selected on a product-group validation split; final metrics reported once on a separate product-group holdout split.",
+  "limitation": "The score estimates similarity to labeled examples; it does not prove that an individual review is fake."
+}

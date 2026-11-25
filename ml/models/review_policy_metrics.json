@@ -1,0 +1,21 @@
+{
+  "holdout_reviews": 3318,
+  "holdout_products": 503,
+  "suspicious": {
+    "count": 606,
+    "coverage": 0.1826,
+    "precision": 0.7921,
+    "recall": 0.29
+  },
+  "likely_genuine": {
+    "count": 913,
+    "coverage": 0.2752,
+    "precision": 0.7963,
+    "genuine_recall": 0.4372
+  },
+  "uncertain": {
+    "count": 1799,
+    "coverage": 0.5422
+  },
+  "policy_note": "Precision is reported only for decisive three-way outputs; uncertain reviews are intentionally deferred for more context."
+}
