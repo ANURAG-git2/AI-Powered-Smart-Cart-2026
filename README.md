@@ -357,3 +357,4 @@ explicit unavailable state and never break the deal recommendation.
 Low-risk product-level wording requires at least 10 analyzed reviews. Smaller
 samples remain `UNCERTAIN`; a strong suspicious pattern may still be surfaced
 from at least three reviews as a shadow warning.
+See the setup steps below to run Smart Cart locally.
