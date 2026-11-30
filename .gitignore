@@ -1,4 +1,6 @@
 .env
+.env.*
+!.env.example
 .venv/
 .venv_run/
 .venv_feature/
@@ -9,7 +11,13 @@ __pycache__/
 !.streamlit/config.toml
 .runtime/
 cache/
+.codex/
 .codex_tmp/
+.openai/
+.agents/
+.agent/
+.chatgpt/
+AGENTS.md
 tmp/
 evaluation/live_cache/
 evaluation/immersive_cache/
