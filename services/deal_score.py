@@ -34,13 +34,22 @@ SCORE_WEIGHTS = {
 
 
 def extract_price(price: Any) -> float:
-    if not price:
+    if price is None or isinstance(price, bool):
         return 999999
-    cleaned = re.sub(r"[^\d.]", "", str(price))
+    if isinstance(price, (int, float)):
+        value = float(price)
+        return value if math.isfinite(value) and value > 0 else 999999
+    text = str(price).strip()
+    if not text or text.startswith("-"):
+        return 999999
+    match = re.search(r"\d[\d,]*(?:\.\d+)?", text)
+    if not match:
+        return 999999
     try:
-        return float(cleaned)
+        value = float(match.group(0).replace(",", ""))
     except (TypeError, ValueError):
         return 999999
+    return value if math.isfinite(value) and value > 0 else 999999
 
 
 def extract_reviews(reviews: Any) -> int:

@@ -309,7 +309,8 @@ export default function(component) {
         startedAt: performance.now(),
         lastSpeechAt: 0,
         speechFrames: 0,
-        noiseFloor: 0.006,
+        noiseFloor: 0.0025,
+        peakLevel: 0,
         hasSpeech: false,
         finished: false,
         frameId: 0
@@ -365,26 +366,36 @@ export default function(component) {
         analyser.getByteTimeDomainData(samples);
 
         let sumSquares = 0;
+        let peakAbs = 0;
         for (let index = 0; index < samples.length; index += 1) {
           const normalized = (samples[index] - 128) / 128;
+          const absVal = Math.abs(normalized);
+          if (absVal > peakAbs) peakAbs = absVal;
           sumSquares += normalized * normalized;
         }
-        const level = Math.sqrt(sumSquares / samples.length);
+        const rms = Math.sqrt(sumSquares / samples.length);
+        const level = Math.max(rms, peakAbs * 0.35);
+        if (level > current.peakLevel) current.peakLevel = level;
 
-        if (!current.hasSpeech && level < 0.04) {
+        if (!current.hasSpeech && level < 0.02) {
           current.noiseFloor = (current.noiseFloor * 0.94) + (level * 0.06);
         }
-        const startThreshold = Math.min(0.08, Math.max(0.018, current.noiseFloor * 2.6));
-        const continueThreshold = Math.max(0.012, startThreshold * 0.62);
+        const startThreshold = Math.min(0.04, Math.max(0.0055, current.noiseFloor * 2.1));
+        const continueThreshold = Math.max(0.0035, startThreshold * 0.6);
 
         if (!current.hasSpeech) {
           current.speechFrames = level >= startThreshold ? current.speechFrames + 1 : 0;
-          if (current.speechFrames >= 3) {
+          if (current.speechFrames >= 2 || level >= startThreshold * 1.6) {
             current.hasSpeech = true;
             current.lastSpeechAt = now;
-            setVisualState("listening", "Listening — stops automatically after silence");
+            setVisualState("listening", "Listening — speak now (auto-sends on pause)");
           } else if (elapsed >= noSpeechMs) {
-            finishRecording("no_speech");
+            if (current.peakLevel >= 0.004 && current.chunks.length > 0) {
+              current.hasSpeech = true;
+              finishRecording("silence");
+            } else {
+              finishRecording("no_speech");
+            }
             return;
           }
         } else {
@@ -414,6 +425,10 @@ export default function(component) {
 
   button.onclick = () => {
     if (session && !session.finished) {
+      const elapsed = performance.now() - session.startedAt;
+      if (!session.hasSpeech && elapsed >= 400 && session.chunks.length > 0) {
+        session.hasSpeech = true;
+      }
       finishRecording(session.hasSpeech ? "manual" : "no_speech");
       return;
     }
@@ -489,7 +504,7 @@ def render_voice_recorder(
     return recorder_component(
         key=key,
         data={
-            "silence_ms": 1300,
+            "silence_ms": 1500,
             "no_speech_ms": 8000,
             "max_duration_ms": 20000,
             "max_audio_bytes": 8_000_000,

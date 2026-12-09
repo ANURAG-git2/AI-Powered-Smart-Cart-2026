@@ -956,6 +956,9 @@ class ShoppingAgent:
             if self.product_risk_service is not None:
                 analyzed = self.product_risk_service.attach(
                     analyzed, product_limit=min(self.review_product_limit, limit))
+            else:
+                for item in analyzed:
+                    item.pop("_review_evidence", None)
             reviewed = [
                 item.get("review_shadow", {})
                 for item in analyzed[: self.review_product_limit]

@@ -1,0 +1,529 @@
+{
+  "generated_at": "2026-12-05T06:15:35.569574+00:00",
+  "phase": "Phase 4 Review Detector Validation",
+  "mode": "OFFLINE_NO_PROVIDER_CALLS",
+  "model_metrics": {
+    "model_type": "TF-IDF + Logistic Regression",
+    "ann_used": false,
+    "selected_candidate": "word_full_13_c2",
+    "candidate_validation_metrics": {
+      "word_full_c05": {
+        "accuracy": 0.7073,
+        "precision_suspicious": 0.6619,
+        "recall_suspicious": 0.7422,
+        "f1_suspicious": 0.6997,
+        "roc_auc": 0.7817,
+        "typo_accuracy": 0.7007,
+        "typo_f1_suspicious": 0.7023,
+        "typo_roc_auc": 0.7732,
+        "selection_score": 0.7005
+      },
+      "word_full_c1": {
+        "accuracy": 0.7118,
+        "precision_suspicious": 0.668,
+        "recall_suspicious": 0.7413,
+        "f1_suspicious": 0.7027,
+        "roc_auc": 0.7862,
+        "typo_accuracy": 0.7068,
+        "typo_f1_suspicious": 0.7049,
+        "typo_roc_auc": 0.7778,
+        "selection_score": 0.7034
+      },
+      "word_full_c2": {
+        "accuracy": 0.7109,
+        "precision_suspicious": 0.6697,
+        "recall_suspicious": 0.7324,
+        "f1_suspicious": 0.6996,
+        "roc_auc": 0.7876,
+        "typo_accuracy": 0.7052,
+        "typo_f1_suspicious": 0.7013,
+        "typo_roc_auc": 0.7792,
+        "selection_score": 0.7001
+      },
+      "word_full_13_c1": {
+        "accuracy": 0.7109,
+        "precision_suspicious": 0.6557,
+        "recall_suspicious": 0.7814,
+        "f1_suspicious": 0.7131,
+        "roc_auc": 0.7877,
+        "typo_accuracy": 0.6974,
+        "typo_f1_suspicious": 0.7074,
+        "typo_roc_auc": 0.779,
+        "selection_score": 0.7114
+      },
+      "word_full_13_c2": {
+        "accuracy": 0.7146,
+        "precision_suspicious": 0.6606,
+        "recall_suspicious": 0.7797,
+        "f1_suspicious": 0.7152,
+        "roc_auc": 0.7897,
+        "typo_accuracy": 0.6999,
+        "typo_f1_suspicious": 0.7058,
+        "typo_roc_auc": 0.781,
+        "selection_score": 0.7124
+      },
+      "word_stopwords_c1": {
+        "accuracy": 0.6855,
+        "precision_suspicious": 0.637,
+        "recall_suspicious": 0.7342,
+        "f1_suspicious": 0.6821,
+        "roc_auc": 0.7545,
+        "typo_accuracy": 0.672,
+        "typo_f1_suspicious": 0.6636,
+        "typo_roc_auc": 0.7357,
+        "selection_score": 0.6765
+      },
+      "word_char_c1": {
+        "accuracy": 0.7109,
+        "precision_suspicious": 0.673,
+        "recall_suspicious": 0.7217,
+        "f1_suspicious": 0.6965,
+        "roc_auc": 0.7798,
+        "typo_accuracy": 0.6999,
+        "typo_f1_suspicious": 0.6806,
+        "typo_roc_auc": 0.7718,
+        "selection_score": 0.6917
+      },
+      "word_full_char_c1": {
+        "accuracy": 0.7138,
+        "precision_suspicious": 0.6761,
+        "recall_suspicious": 0.7244,
+        "f1_suspicious": 0.6994,
+        "roc_auc": 0.7885,
+        "typo_accuracy": 0.7068,
+        "typo_f1_suspicious": 0.6903,
+        "typo_roc_auc": 0.7822,
+        "selection_score": 0.6967
+      }
+    },
+    "baseline_before_retraining": {
+      "model_type": "TF-IDF + Logistic Regression",
+      "dataset_rows": 15000,
+      "accuracy": 0.7254,
+      "f1_suspicious": 0.7398,
+      "roc_auc": 0.7938
+    },
+    "dataset_rows_after_deduplication": 15000,
+    "train_rows": 11682,
+    "test_rows": 3318,
+    "train_products": 2010,
+    "test_products": 503,
+    "accuracy": 0.7263,
+    "precision_suspicious": 0.7009,
+    "recall_suspicious": 0.7873,
+    "f1_suspicious": 0.7416,
+    "roc_auc": 0.7935,
+    "typo_robustness": {
+      "accuracy": 0.7164,
+      "precision_suspicious": 0.6821,
+      "recall_suspicious": 0.8079,
+      "f1_suspicious": 0.7397,
+      "roc_auc": 0.7864
+    },
+    "confusion_matrix": [
+      [
+        1107,
+        556
+      ],
+      [
+        352,
+        1303
+      ]
+    ],
+    "classification_report": {
+      "likely_genuine": {
+        "precision": 0.7587388622344071,
+        "recall": 0.6656644618159951,
+        "f1-score": 0.709160794362588,
+        "support": 1663.0
+      },
+      "suspicious": {
+        "precision": 0.7009144701452393,
+        "recall": 0.7873111782477341,
+        "f1-score": 0.7416050085372795,
+        "support": 1655.0
+      },
+      "accuracy": 0.7263411693791441,
+      "macro avg": {
+        "precision": 0.7298266661898232,
+        "recall": 0.7264878200318646,
+        "f1-score": 0.7253829014499338,
+        "support": 3318.0
+      },
+      "weighted avg": {
+        "precision": 0.7298963761260367,
+        "recall": 0.7263411693791441,
+        "f1-score": 0.7253437884732313,
+        "support": 3318.0
+      }
+    },
+    "decision_policy": {
+      "likely_genuine_max": 0.35,
+      "text_led_weights": {
+        "text": 0.8,
+        "behaviour": 0.2
+      },
+      "behaviour_led_weights": {
+        "text": 0.35,
+        "behaviour": 0.65
+      },
+      "corroborated_suspicious_min": 0.65,
+      "text_only_suspicious_min": 0.8,
+      "strong_behaviour_min": 0.75,
+      "strong_behaviour_combined_min": 0.55,
+      "policy_note": "Borderline text-model scores require supporting behaviour evidence; otherwise the result remains uncertain."
+    },
+    "evaluation_policy": "Candidate selected on a product-group validation split; final metrics reported once on a separate product-group holdout split.",
+    "limitation": "The score estimates similarity to labeled examples; it does not prove that an individual review is fake."
+  },
+  "policy_metrics": {
+    "holdout_reviews": 3318,
+    "holdout_products": 503,
+    "suspicious": {
+      "count": 606,
+      "coverage": 0.1826,
+      "precision": 0.7921,
+      "recall": 0.29
+    },
+    "likely_genuine": {
+      "count": 913,
+      "coverage": 0.2752,
+      "precision": 0.7963,
+      "genuine_recall": 0.4372
+    },
+    "uncertain": {
+      "count": 1799,
+      "coverage": 0.5422
+    },
+    "policy_note": "Precision is reported only for decisive three-way outputs; uncertain reviews are intentionally deferred for more context."
+  },
+  "dataset_integrity": {
+    "source_rows": 15000,
+    "usable_rows": 15000,
+    "short_rows_removed": 0,
+    "duplicate_rows_removed": 0,
+    "label_counts": {
+      "0": 7500,
+      "1": 7500
+    },
+    "train_rows": 11682,
+    "test_rows": 3318,
+    "train_products": 2010,
+    "test_products": 503,
+    "product_overlap_count": 0
+  },
+  "challenge_summary": {
+    "cases": 22,
+    "passed": 22,
+    "failed": 0,
+    "pass_rate": 1.0,
+    "single_review_cases": 18,
+    "batch_cases": 4
+  },
+  "single_case_results": [
+    {
+      "id": "review-001",
+      "segment": "promotional",
+      "expected": "SUSPICIOUS",
+      "actual": "SUSPICIOUS",
+      "passed": true,
+      "suspicious_probability": 79.62,
+      "language": "ENGLISH",
+      "language_coverage": "HIGH",
+      "reasons": [
+        "Strong promotional language mila",
+        "Excessive punctuation use hua hai",
+        "Model ko suspicious examples jaise terms mile: ever, must buy"
+      ]
+    },
+    {
+      "id": "review-002",
+      "segment": "promotional_repetition",
+      "expected": "SUSPICIOUS",
+      "actual": "SUSPICIOUS",
+      "passed": true,
+      "suspicious_probability": 73.65,
+      "language": "ENGLISH",
+      "language_coverage": "HIGH",
+      "reasons": [
+        "Strong promotional language mila",
+        "Excessive punctuation use hua hai",
+        "Unusually high ALL-CAPS text mila",
+        "Repeated wording pattern mila",
+        "Model ko suspicious examples jaise terms mile: perfect, recommended, highly"
+      ]
+    },
+    {
+      "id": "review-003",
+      "segment": "generic_positive",
+      "expected": "UNCERTAIN",
+      "actual": "UNCERTAIN",
+      "passed": true,
+      "suspicious_probability": 43.84,
+      "language": "ENGLISH",
+      "language_coverage": "HIGH",
+      "reasons": [
+        "Review bahut short aur low-detail hai"
+      ]
+    },
+    {
+      "id": "review-004",
+      "segment": "generic_negative",
+      "expected": "UNCERTAIN",
+      "actual": "UNCERTAIN",
+      "passed": true,
+      "suspicious_probability": 25.53,
+      "language": "ENGLISH",
+      "language_coverage": "HIGH",
+      "reasons": [
+        "Seller ke against strong negative claim hai, lekin product detail kam hai"
+      ]
+    },
+    {
+      "id": "review-005",
+      "segment": "rating_mismatch",
+      "expected": "UNCERTAIN",
+      "actual": "UNCERTAIN",
+      "passed": true,
+      "suspicious_probability": 51.75,
+      "language": "ENGLISH",
+      "language_coverage": "HIGH",
+      "reasons": [
+        "Star rating aur review tone match nahi karte"
+      ]
+    },
+    {
+      "id": "review-006",
+      "segment": "detailed_balanced",
+      "expected": "LIKELY_GENUINE",
+      "actual": "LIKELY_GENUINE",
+      "passed": true,
+      "suspicious_probability": 26.63,
+      "language": "ENGLISH",
+      "language_coverage": "HIGH",
+      "reasons": [
+        "Review mein product-specific details aur context hai"
+      ]
+    },
+    {
+      "id": "review-007",
+      "segment": "detailed_positive",
+      "expected": "LIKELY_GENUINE",
+      "actual": "LIKELY_GENUINE",
+      "passed": true,
+      "suspicious_probability": 17.71,
+      "language": "ENGLISH",
+      "language_coverage": "HIGH",
+      "reasons": [
+        "Review mein product-specific details aur context hai"
+      ]
+    },
+    {
+      "id": "review-008",
+      "segment": "detailed_clothing",
+      "expected": "LIKELY_GENUINE",
+      "actual": "LIKELY_GENUINE",
+      "passed": true,
+      "suspicious_probability": 29.34,
+      "language": "ENGLISH",
+      "language_coverage": "HIGH",
+      "reasons": [
+        "Review mein product-specific details aur context hai"
+      ]
+    },
+    {
+      "id": "review-009",
+      "segment": "detailed_negative",
+      "expected": "LIKELY_GENUINE",
+      "actual": "LIKELY_GENUINE",
+      "passed": true,
+      "suspicious_probability": 6.26,
+      "language": "ENGLISH",
+      "language_coverage": "HIGH",
+      "reasons": [
+        "Review mein product-specific details aur context hai"
+      ]
+    },
+    {
+      "id": "review-010",
+      "segment": "typo_promotional",
+      "expected": "SUSPICIOUS",
+      "actual": "SUSPICIOUS",
+      "passed": true,
+      "suspicious_probability": 78.54,
+      "language": "ENGLISH",
+      "language_coverage": "HIGH",
+      "reasons": [
+        "Strong promotional language mila",
+        "Excessive punctuation use hua hai",
+        "Model ko suspicious examples jaise terms mile: recommended, everyone, recommended to"
+      ]
+    },
+    {
+      "id": "review-011",
+      "segment": "typo_detailed",
+      "expected": "LIKELY_GENUINE",
+      "actual": "LIKELY_GENUINE",
+      "passed": true,
+      "suspicious_probability": 31.02,
+      "language": "ENGLISH",
+      "language_coverage": "HIGH",
+      "reasons": [
+        "Review mein product-specific details aur context hai"
+      ]
+    },
+    {
+      "id": "review-012",
+      "segment": "hinglish_promotional",
+      "expected": "SUSPICIOUS",
+      "actual": "SUSPICIOUS",
+      "passed": true,
+      "suspicious_probability": 80.11,
+      "language": "HINGLISH",
+      "language_coverage": "MEDIUM",
+      "reasons": [
+        "Strong promotional language mila",
+        "Excessive punctuation use hua hai",
+        "Hindi/Hinglish normalization apply hui; model coverage abhi limited hai",
+        "Model ko suspicious examples jaise terms mile: ever, must buy"
+      ]
+    },
+    {
+      "id": "review-013",
+      "segment": "hinglish_balanced",
+      "expected": "UNCERTAIN",
+      "actual": "UNCERTAIN",
+      "passed": true,
+      "suspicious_probability": 16.02,
+      "language": "HINGLISH",
+      "language_coverage": "MEDIUM",
+      "reasons": [
+        "Hindi/Hinglish normalization apply hui; model coverage abhi limited hai"
+      ]
+    },
+    {
+      "id": "review-014",
+      "segment": "hinglish_typo_negative",
+      "expected": "UNCERTAIN",
+      "actual": "UNCERTAIN",
+      "passed": true,
+      "suspicious_probability": 6.41,
+      "language": "HINGLISH",
+      "language_coverage": "MEDIUM",
+      "reasons": [
+        "Hindi/Hinglish normalization apply hui; model coverage abhi limited hai"
+      ]
+    },
+    {
+      "id": "review-015",
+      "segment": "hindi_mismatch",
+      "expected": "UNCERTAIN",
+      "actual": "UNCERTAIN",
+      "passed": true,
+      "suspicious_probability": 39.76,
+      "language": "HINDI",
+      "language_coverage": "MEDIUM",
+      "reasons": [
+        "Star rating aur review tone match nahi karte",
+        "Hindi/Hinglish normalization apply hui; model coverage abhi limited hai"
+      ]
+    },
+    {
+      "id": "review-016",
+      "segment": "unsupported_language",
+      "expected": "UNCERTAIN",
+      "actual": "UNCERTAIN",
+      "passed": true,
+      "suspicious_probability": 36.25,
+      "language": "OTHER",
+      "language_coverage": "LOW",
+      "reasons": [
+        "Review bahut short aur low-detail hai",
+        "Is language/script ke liye model coverage low hai; result uncertain rakha gaya"
+      ]
+    },
+    {
+      "id": "review-017",
+      "segment": "mixed_evidence",
+      "expected": "LIKELY_GENUINE",
+      "actual": "LIKELY_GENUINE",
+      "passed": true,
+      "suspicious_probability": 15.45,
+      "language": "ENGLISH",
+      "language_coverage": "HIGH",
+      "reasons": [
+        "Review mein product-specific details aur context hai"
+      ]
+    },
+    {
+      "id": "review-018",
+      "segment": "short_low_detail",
+      "expected": "UNCERTAIN",
+      "actual": "UNCERTAIN",
+      "passed": true,
+      "suspicious_probability": 50.56,
+      "language": "ENGLISH",
+      "language_coverage": "HIGH",
+      "reasons": [
+        "Review bahut short aur low-detail hai"
+      ]
+    }
+  ],
+  "batch_case_results": [
+    {
+      "id": "batch-001",
+      "segment": "duplicate_burst",
+      "passed": true,
+      "duplicate_ratio": 100.0,
+      "burst_score": 100.0,
+      "incentivized_ratio": 0.0,
+      "reviews_analyzed": 3
+    },
+    {
+      "id": "batch-002",
+      "segment": "varied_organic",
+      "passed": true,
+      "duplicate_ratio": 0.0,
+      "burst_score": 0.0,
+      "incentivized_ratio": 0.0,
+      "reviews_analyzed": 3
+    },
+    {
+      "id": "batch-003",
+      "segment": "incentivized",
+      "passed": true,
+      "duplicate_ratio": 0.0,
+      "burst_score": 0.0,
+      "incentivized_ratio": 66.67,
+      "reviews_analyzed": 3
+    },
+    {
+      "id": "batch-004",
+      "segment": "relative_dates",
+      "passed": true,
+      "duplicate_ratio": 0.0,
+      "burst_score": 0.0,
+      "incentivized_ratio": 0.0,
+      "reviews_analyzed": 3
+    }
+  ],
+  "quality_gates": {
+    "non_ann_explainable_model": true,
+    "no_product_leakage": true,
+    "binary_accuracy_at_least_70pct": true,
+    "suspicious_f1_at_least_72pct": true,
+    "roc_auc_at_least_78pct": true,
+    "typo_f1_at_least_72pct": true,
+    "suspicious_decision_precision_at_least_78pct": true,
+    "likely_genuine_decision_precision_at_least_78pct": true,
+    "challenge_pass_rate_at_least_90pct": true,
+    "unsupported_language_is_never_low_risk": true
+  },
+  "all_quality_gates_passed": true,
+  "limitations": [
+    "Dataset labels are research proxies, not perfect proof of fake or genuine reviews.",
+    "Hindi and Hinglish coverage is limited and low-risk claims are deferred to UNCERTAIN.",
+    "Shadow mode does not modify BUY, WAIT, AVOID, or product ranking.",
+    "Live review availability depends on the external shopping provider."
+  ]
+}

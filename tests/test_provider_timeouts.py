@@ -76,6 +76,36 @@ def test_product_search_stamps_context_only_after_accessory_filter(monkeypatch):
     assert results[0]["_provider_query_category"] == "phone"
 
 
+def test_product_search_accessory_filter_uses_word_boundaries(monkeypatch):
+    class BoundaryGoogleSearch(FakeGoogleSearch):
+        def get_dict(self):
+            return {
+                "shopping_results": [
+                    {
+                        "title": "Lenovo Showcase Laptop 16GB RAM",
+                        "source": "Amazon.in",
+                        "price": "₹54,990",
+                        "rating": 4.4,
+                        "reviews": 120,
+                    },
+                    {
+                        "title": "Laptop Protective Case",
+                        "source": "Amazon.in",
+                        "price": "₹499",
+                        "rating": 4.2,
+                        "reviews": 50,
+                    },
+                ]
+            }
+
+    monkeypatch.setattr(search_module, "GoogleSearch", BoundaryGoogleSearch)
+    monkeypatch.setattr(search_module, "SERPAPI_KEY", "test-key")
+
+    results = search_module.ProductSearchService().search("laptop", category="laptop")
+
+    assert [item["title"] for item in results] == ["Lenovo Showcase Laptop 16GB RAM"]
+
+
 def test_product_search_polls_archive_until_async_result_is_ready(monkeypatch):
     class AsyncGoogleSearch(FakeGoogleSearch):
         def get_dict(self):

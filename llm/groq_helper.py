@@ -9,11 +9,18 @@ import requests
 
 from config import (
     GROQ_API_KEY,
+    GROQ_API_KEYS,
     GROQ_BASE_URL,
     GROQ_ENABLED,
     GROQ_MODEL,
     GROQ_QUERY_MODEL,
     GROQ_TIMEOUT_SECONDS,
+)
+from llm.groq_keys import (
+    GroqKeyPool,
+    GroqQuotaExhaustedError,
+    parse_groq_api_keys,
+    run_with_groq_key_rotation,
 )
 
 
@@ -27,6 +34,7 @@ class GroqShoppingAssistant:
         self,
         *,
         api_key: str = GROQ_API_KEY,
+        api_keys: tuple[str, ...] | list[str] | None = None,
         model: str = GROQ_MODEL,
         query_model: str = GROQ_QUERY_MODEL,
         base_url: str = GROQ_BASE_URL,
@@ -35,6 +43,17 @@ class GroqShoppingAssistant:
         request_runner: RequestRunner = requests.post,
     ):
         self.api_key = str(api_key).strip()
+        if api_keys is not None:
+            initial_keys = parse_groq_api_keys(api_keys, self.api_key)
+            read_live = False
+        elif self.api_key != GROQ_API_KEY:
+            # Explicit test/caller override: keep strictly scoped to the provided key.
+            initial_keys = parse_groq_api_keys(self.api_key)
+            read_live = False
+        else:
+            initial_keys = parse_groq_api_keys(GROQ_API_KEYS, self.api_key)
+            read_live = True
+        self.key_pool = GroqKeyPool(initial_keys, read_env_live=read_live)
         self.model = str(model).strip()
         self.query_model = str(query_model).strip() or self.model
         self.base_url = str(base_url).rstrip("/")
@@ -44,7 +63,12 @@ class GroqShoppingAssistant:
 
     @property
     def configured(self) -> bool:
-        return bool(self.enabled and self.api_key and self.model and self.base_url)
+        return bool(
+            self.enabled
+            and self.model
+            and self.base_url
+            and self.key_pool.ordered_candidates()
+        )
 
     def _structured_chat(
         self,
@@ -65,40 +89,42 @@ class GroqShoppingAssistant:
 
         selected_model = str(model or self.model).strip()
         try:
-            response = self.request_runner(
-                f"{self.base_url}/chat/completions",
-                headers={
-                    "Authorization": f"Bearer {self.api_key}",
-                    "Content-Type": "application/json",
-                },
-                json={
-                    "model": selected_model,
-                    "messages": [
-                        {"role": "system", "content": system_prompt},
-                        {
-                            "role": "user",
-                            "content": json.dumps(payload, ensure_ascii=False),
-                        },
-                    ],
-                    "temperature": 0.1,
-                    "max_completion_tokens": max_tokens,
-                    "reasoning_effort": "low",
-                    "response_format": {
-                        "type": "json_schema",
-                        "json_schema": {
-                            "name": schema_name,
-                            "strict": True,
-                            "schema": schema,
+            response, _used_key = run_with_groq_key_rotation(
+                self.key_pool,
+                lambda key: self.request_runner(
+                    f"{self.base_url}/chat/completions",
+                    headers={
+                        "Authorization": f"Bearer {key}",
+                        "Content-Type": "application/json",
+                    },
+                    json={
+                        "model": selected_model,
+                        "messages": [
+                            {"role": "system", "content": system_prompt},
+                            {
+                                "role": "user",
+                                "content": json.dumps(payload, ensure_ascii=False),
+                            },
+                        ],
+                        "temperature": 0.1,
+                        "max_completion_tokens": max_tokens,
+                        "reasoning_effort": "low",
+                        "response_format": {
+                            "type": "json_schema",
+                            "json_schema": {
+                                "name": schema_name,
+                                "strict": True,
+                                "schema": schema,
+                            },
                         },
                     },
-                },
-                timeout=self.timeout_seconds,
+                    timeout=self.timeout_seconds,
+                ),
             )
-            response.raise_for_status()
             body = response.json()
             content = body["choices"][0]["message"]["content"]
             parsed = json.loads(content)
-        except (requests.RequestException, KeyError, IndexError, TypeError, ValueError):
+        except (GroqQuotaExhaustedError, requests.RequestException, KeyError, IndexError, TypeError, ValueError):
             return {
                 "status": "ERROR",
                 "model": selected_model,

@@ -217,6 +217,7 @@ def test_search_attaches_review_shadow_without_changing_recommendation(
     tmp_path,
 ):
     database_module.DATABASE_NAME = str(tmp_path / "shopping-shadow-test.db")
+    monkeypatch.setattr(api_main, "REVIEW_SHADOW_PRODUCT_LIMIT", 1)
     monkeypatch.setattr(api_main, "get_search_service", FakeSearchService)
     monkeypatch.setattr(api_main, "get_review_service", lambda: FakeReviewService())
     client = TestClient(api_main.app)
@@ -397,3 +398,32 @@ def test_review_trust_endpoint_returns_explainable_result():
     }
     assert payload["review_results"][0]["decision_basis"]
     assert "definitively" in payload["disclaimer"]
+
+
+def test_search_persists_history_id_and_value_breakdown(monkeypatch, tmp_path):
+    db_path = tmp_path / "ltr-history-test.db"
+    database_module.DATABASE_NAME = str(db_path)
+    monkeypatch.setattr(api_main, "get_search_service", FakeSearchService)
+    monkeypatch.setattr(
+        api_main,
+        "get_review_service",
+        lambda: FakeUnavailableReviewService(),
+    )
+    client = TestClient(api_main.app)
+
+    response = client.post(
+        "/api/v1/search",
+        json={"query": "phone under 30000", "limit": 1, "include_links": False},
+    )
+
+    assert response.status_code == 200
+    result = response.json()["results"][0]
+    assert isinstance(result["history_id"], int)
+    with database_module.ShoppingDatabase(db_path) as db:
+        row = db.get_history_record(result["history_id"])
+    assert row is not None
+    assert row["value_breakdown_json"] is not None
+    stats_response = client.get("/api/v1/feedback/stats")
+    assert stats_response.status_code == 200
+    assert stats_response.json()["total_searches"] >= 1
+    assert response.json()["feedback_stats"]["labeled_rows"] == 0

@@ -180,15 +180,23 @@ def _budget_before_numeric_spec(text: str) -> tuple[int, tuple[int, int]] | None
     return budget, (match.start(), match.end("connector"))
 
 
+_NON_BUDGET_UNITS = (
+    r"day|days|hour|hours|hrs|hr|month|months|year|years|"
+    r"gb|tb|mb|g|mah|mp|inch|inches|cm|mm|w|hz|pcs|pc|"
+    r"size|uk|us|eu|ton|tons|l|litre|litres|liter|liters|kg|gm|ml|"
+    r"ram|ssd|hdd"
+)
+
+
 def _extract_budget(text: str) -> int | None:
     budget_before_spec = _budget_before_numeric_spec(text)
     if budget_before_spec:
         return budget_before_spec[0]
-    amount = r"(?:rs\s*)?(\d[\d,]*(?:\.\d+)?)\s*(k|thousand|lakh|lakhs)?"
+    amount = r"(?:rs\s*)?(\d[\d,]*(?:\.\d+)?)\s*(k|thousand|lakh|lakhs)?\b"
     patterns = (
         rf"(?:under|below|within|upto|up\s+to|max(?:imum)?(?:\s+budget)?)\s*{amount}",
         rf"{amount}\s*(?:under|below|within)",
-        rf"(?:in|mein)\s*{amount}(?!\s*(?:day|days|hour|hours|month|months|year|years))",
+        rf"(?:in|mein)\s*{amount}(?!\s*(?:{_NON_BUDGET_UNITS})\b)",
     )
     for pattern in patterns:
         match = re.search(pattern, text)
@@ -359,7 +367,7 @@ def _ranking_preference(text: str) -> str:
 
 
 def _strip_price_phrases(text: str) -> str:
-    amount = r"(?:rs\s*)?\d[\d,]*(?:\.\d+)?\s*(?:k|thousand|lakh|lakhs)?"
+    amount = r"(?:rs\s*)?\d[\d,]*(?:\.\d+)?\s*(?:k|thousand|lakh|lakhs)?\b"
     cleaned = text
     budget_before_spec = _budget_before_numeric_spec(cleaned)
     if budget_before_spec:
@@ -370,7 +378,7 @@ def _strip_price_phrases(text: str) -> str:
         rf"(?:around|near|approximately|approx)\s*{amount}",
         rf"(?:under|below|within|upto|up\s+to|max(?:imum)?(?:\s+budget)?)\s*{amount}",
         rf"{amount}\s*(?:under|below|within)",
-        rf"(?:in|mein)\s*{amount}",
+        rf"(?:in|mein)\s*{amount}(?!\s*(?:{_NON_BUDGET_UNITS})\b)",
     )
     for pattern in patterns:
         cleaned = re.sub(pattern, " ", cleaned)

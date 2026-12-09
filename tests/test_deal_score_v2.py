@@ -104,3 +104,14 @@ def test_missing_seller_verification_is_not_itself_a_risk_penalty():
 
     assert result["risk_penalty"] == 0
     assert "seller/listing verification needed" not in result["penalty_reasons"]
+
+
+def test_extract_price_ignores_currency_prefix_dots_and_invalid_values():
+    from services.deal_score import extract_price
+
+    assert extract_price("Rs. 1,299") == 1299.0
+    assert extract_price("Rs. 1,299.50") == 1299.5
+    assert extract_price("M.R.P.: ₹2,499") == 2499.0
+    assert extract_price("0") == 999999
+    assert extract_price(-100) == 999999
+    assert extract_price(float("nan")) == 999999

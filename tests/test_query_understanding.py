@@ -550,3 +550,14 @@ def test_single_letter_clothing_sizes_are_extracted():
         item["key"] == "clothing_size" and item["value"] == "L"
         for item in large["requirements"]
     )
+
+
+def test_in_spec_units_are_not_misread_as_budget():
+    phone_5g = understand_query("mobile phone in 5g")
+    laptop_ram = understand_query("laptop in 16gb ram")
+    tv_inch = understand_query("tv in 55 inch")
+
+    assert phone_5g["price_max"] is None
+    assert phone_5g["price_intent"] == "NONE"
+    assert laptop_ram["price_max"] is None
+    assert tv_inch["price_max"] is None

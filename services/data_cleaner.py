@@ -4,6 +4,7 @@
 # Fixes CRITICAL #1: duplicates, price outliers, low-signal listings
 # ============================================================
 
+import re
 import statistics
 from difflib import SequenceMatcher
 from services.deal_score import extract_price, extract_reviews, TRUSTED_STORES
@@ -95,9 +96,17 @@ def clean_results(products):
                 final.append(p)
             continue
 
+        if isinstance(rating, str):
+            match = re.search(r"\d+(?:\.\d+)?", rating)
+            rating = match.group(0) if match else None
+        if rating is None:
+            if is_trusted_store(store):
+                final.append(p)
+            continue
+
         try:
             rating = float(rating)
-        except:
+        except (TypeError, ValueError):
             continue
 
         if rating < MIN_RATING:

@@ -339,3 +339,97 @@ def test_empty_and_clarification_search_states(monkeypatch, payload):
     search(app, "pants")
     assert app.toast
     assert not app.exception
+
+
+def test_ai_verdict_banner_escapes_html_and_feedback_submits_patch(monkeypatch):
+    calls = []
+    payload = result_payload()
+    payload["results"][0]["history_id"] = 42
+    payload["ai_explanation"] = {
+        "status": "GENERATED",
+        "headline": "<b>Best Value Pick</b>",
+        "explanation": "<script>alert(1)</script>Within budget and rated well.",
+        "caution": "Verify seller warranty.",
+    }
+
+    def respond(method, url, **kwargs):
+        calls.append((method, url, kwargs))
+        if method == "PATCH":
+            return Response({"id": 42, "user_feedback": "HELPFUL"})
+        return Response(payload)
+
+    monkeypatch.setattr(requests, "request", respond)
+    app = app_test().run()
+    search(app, "pants under 1000")
+    body = "\n".join(node.proto.body for node in app.get("html"))
+    assert "AI VERDICT" in body
+    assert "&lt;script&gt;alert(1)&lt;/script&gt;" in body
+    assert "<script>" not in body
+
+    click(app, "Helpful")
+    patch_calls = [call for call in calls if call[0] == "PATCH"]
+    assert len(patch_calls) == 1
+    assert patch_calls[0][1].endswith("/api/v1/history/42/feedback")
+    assert patch_calls[0][2]["json"] == {"feedback": "HELPFUL"}
+
+
+def test_review_signal_shows_scores_for_analyzed_and_high_volume_products(monkeypatch):
+    payload = {
+        "query": "gaming keyboard",
+        "results": [
+            {
+                "rank": 1,
+                "history_id": 1,
+                "title": "Keyboard With 6 Analyzed Reviews",
+                "recommendation": "BUY",
+                "price": 2999,
+                "price_display": "₹2,999",
+                "rating": 4.4,
+                "reviews": 286,
+                "deal_score": 82,
+                "source": "Amazon",
+                "quality_signal": {"status": "STRONG", "score": 85.6, "review_count": 286},
+                "review_shadow": {
+                    "fetch_status": "ANALYZED",
+                    "result": "LOW_RISK",
+                    "reviews_analyzed": 6,
+                    "trust_score": 70.0,
+                },
+            },
+            {
+                "rank": 2,
+                "history_id": 2,
+                "title": "Keyboard With 17k Reviews",
+                "recommendation": "BUY",
+                "price": 2499,
+                "price_display": "₹2,499",
+                "rating": 4.5,
+                "reviews": 17000,
+                "deal_score": 88,
+                "source": "Flipkart",
+                "quality_signal": {"status": "STRONG", "score": 93.0, "review_count": 17000},
+                "review_shadow": None,
+            },
+        ],
+        "feedback_stats": {
+            "total_searches": 83,
+            "labeled_rows": 5,
+            "helpful_count": 5,
+            "not_helpful_count": 0,
+            "incorrect_count": 0,
+            "unique_queries": 5,
+            "min_rows_required": 20,
+            "min_queries_required": 3,
+            "ready_to_train": False,
+            "missing_requirements": ["Need 15 more rating(s)"],
+        },
+    }
+    monkeypatch.setattr(requests, "request", lambda *a, **k: Response(payload))
+    app = app_test().run()
+    search(app, "gaming keyboard")
+    body = "\n".join(node.proto.body for node in app.get("html"))
+    assert "Review trust: 70% · Low risk (6)" in body
+    assert "Review score: 93% · 17,000+ reviews" in body
+    assert "Review check: not available" not in body
+    assert "Review check: limited data" not in body
+    assert "AI Training Data: 5/20 ratings collected" in body

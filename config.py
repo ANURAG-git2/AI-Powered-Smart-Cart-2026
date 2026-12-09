@@ -75,8 +75,20 @@ OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "llama3.2")
 API_BASE_URL = os.getenv("SHOPPING_API_BASE_URL", "http://127.0.0.1:8000")
 
 GROQ_API_KEY = os.getenv("GROQ_API_KEY", "").strip()
+GROQ_API_KEYS = tuple(
+    dict.fromkeys(
+        key.strip()
+        for key in (
+            os.getenv("GROQ_API_KEYS", "").replace("\n", ",").split(",")
+            + [GROQ_API_KEY]
+        )
+        if key.strip() and not key.strip().startswith("replace_with_")
+    )
+)
 GROQ_MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b").strip()
 GROQ_QUERY_MODEL = os.getenv("GROQ_QUERY_MODEL", "openai/gpt-oss-20b").strip()
+GROQ_CHAT_MODEL = os.getenv("GROQ_CHAT_MODEL", "qwen/qwen3.8-27b").strip()
+GROQ_CHAT_FALLBACK_MODEL = os.getenv("GROQ_CHAT_FALLBACK_MODEL", "openai/gpt-oss-120b").strip()
 GROQ_BASE_URL = os.getenv(
     "GROQ_BASE_URL", "https://api.groq.com/openai/v1"
 ).rstrip("/")
@@ -90,6 +102,12 @@ GROQ_TIMEOUT_SECONDS = int(os.getenv("GROQ_TIMEOUT_SECONDS", "20"))
 GROQ_VOICE_MODEL = os.getenv("GROQ_VOICE_MODEL", "whisper-large-v3").strip()
 GROQ_VOICE_TIMEOUT_SECONDS = int(os.getenv("GROQ_VOICE_TIMEOUT_SECONDS", "45"))
 VOICE_SEARCH_ENABLED = os.getenv("VOICE_SEARCH_ENABLED", "true").strip().lower() in {
+    "1",
+    "true",
+    "yes",
+    "on",
+}
+VOICE_TTS_ENABLED = os.getenv("VOICE_TTS_ENABLED", "true").strip().lower() in {
     "1",
     "true",
     "yes",

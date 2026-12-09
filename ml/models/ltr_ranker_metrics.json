@@ -1,0 +1,29 @@
+{
+  "status": "TRAINED",
+  "model_type": "SimpleImputer + StandardScaler + LogisticRegression",
+  "labeled_rows": 20,
+  "unique_queries": 20,
+  "class_counts": {
+    "0": 3,
+    "1": 17
+  },
+  "grouped_holdout": {
+    "note": "Grouped split lacked both classes; fit on full dataset only."
+  },
+  "feature_weights": {
+    "deal_score": 0.1785,
+    "price": 0.4687,
+    "rating": 0.3382,
+    "reviews": 0.1425,
+    "review_trust_score": -0.7505,
+    "comp_price": -0.0516,
+    "comp_rating": 0.267,
+    "comp_review_volume": 0.0963,
+    "comp_delivery": 0.0,
+    "comp_store_trust": 0.8684,
+    "comp_data_confidence": 0.0778,
+    "bayesian_rating": -0.2843,
+    "data_completeness": 0.0778,
+    "risk_penalty": 0.784
+  }
+}

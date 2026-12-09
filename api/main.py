@@ -1,13 +1,16 @@
 """FastAPI entrypoint for the first production-ready vertical slice."""
 
+import base64
+import json
 import logging
 from collections import Counter
 from functools import lru_cache
 from typing import Any
 
-from fastapi import FastAPI, File, HTTPException, Query, UploadFile
+from fastapi import FastAPI, File, Form, Header, HTTPException, Query, UploadFile
 
 from api.schemas import (
+    FeedbackStatsResponse,
     HealthResponse,
     HistoryDeleteResponse,
     HistoryFeedbackRequest,
@@ -22,7 +25,10 @@ from api.schemas import (
     ReviewShadowHistoryResponse,
     SearchRequest,
     SearchResponse,
+    VoiceChatResponse,
     VoiceTranscriptionResponse,
+    VoiceTtsRequest,
+    VoiceTtsResponse,
 )
 from agents.shopping_agent import ShoppingAgent
 from ai.review_detector import ReviewModelUnavailable, get_review_detector
@@ -43,11 +49,19 @@ from services.product_risk import ProductRiskService
 from ai.product_manipulation_detector import ProductModelUnavailable
 from ai.product_risk_contract import FEATURE_NAMES, FEATURE_SCHEMA
 from llm.groq_helper import GroqShoppingAssistant
+from llm.groq_keys import GroqQuotaExhaustedError
+from services.voice_chatbot import GroqVoiceChatEngine
 from services.voice_search import (
     GroqVoiceTranscriber,
     VoiceProviderError,
+    VoiceQuotaExhaustedError,
     VoiceSearchError,
     VoiceSearchUnavailable,
+)
+from services.voice_tts import (
+    EdgeVoiceSynthesizer,
+    VoiceTtsError,
+    VoiceTtsUnavailable,
 )
 
 
@@ -79,6 +93,16 @@ def get_product_risk_service() -> ProductRiskService:
 
 def get_voice_transcriber() -> GroqVoiceTranscriber:
     return GroqVoiceTranscriber()
+
+
+@lru_cache(maxsize=1)
+def get_voice_synthesizer() -> EdgeVoiceSynthesizer:
+    return EdgeVoiceSynthesizer()
+
+
+@lru_cache(maxsize=1)
+def get_voice_chat_engine() -> GroqVoiceChatEngine:
+    return GroqVoiceChatEngine()
 
 
 def get_shopping_agent() -> ShoppingAgent:
@@ -168,7 +192,13 @@ def _save_results(query: str, results: list[ProductResult]) -> None:
                 review_suspicious_probability=(shadow or {}).get(
                     "suspicious_probability"
                 ),
+                value_breakdown=(
+                    product.value_breakdown.model_dump()
+                    if product.value_breakdown is not None
+                    else None
+                ),
             )
+            product.history_id = history_id
             if shadow is not None:
                 database.save_review_shadow_event(
                     search_history_id=history_id,
@@ -199,26 +229,214 @@ def health() -> HealthResponse:
     response_model=VoiceTranscriptionResponse,
     tags=["Shopping"],
 )
-async def transcribe_voice(file: UploadFile = File(...)) -> VoiceTranscriptionResponse:
+async def transcribe_voice(
+    file: UploadFile = File(...),
+    language: str | None = Form(default=None),
+    x_groq_api_key: str | None = Header(default=None, alias="X-Groq-Api-Key"),
+) -> VoiceTranscriptionResponse:
     """Transcribe one short recording in memory; audio is not persisted."""
 
     transcriber = get_voice_transcriber()
     try:
         audio = await file.read(transcriber.max_audio_bytes + 1)
-        result = transcriber.transcribe(
-            audio,
-            filename=file.filename or "voice-search.wav",
-            content_type=file.content_type or "application/octet-stream",
-        )
+        kwargs: dict[str, Any] = {
+            "filename": file.filename or "voice-search.wav",
+            "content_type": file.content_type or "application/octet-stream",
+        }
+        if language:
+            kwargs["language"] = language
+        if x_groq_api_key:
+            kwargs["api_key_override"] = x_groq_api_key
+        result = transcriber.transcribe(audio, **kwargs)
     except VoiceSearchUnavailable as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
     except VoiceSearchError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except VoiceQuotaExhaustedError as exc:
+        raise HTTPException(status_code=429, detail=str(exc)) from exc
     except VoiceProviderError as exc:
         raise HTTPException(status_code=502, detail=str(exc)) from exc
     finally:
         await file.close()
     return VoiceTranscriptionResponse(**result.to_dict())
+
+
+@app.post(
+    "/api/v1/voice/tts",
+    response_model=VoiceTtsResponse,
+    tags=["Voice Chatbot"],
+)
+async def synthesize_voice(request: VoiceTtsRequest) -> VoiceTtsResponse:
+    """Synthesize regional Hindi/Gujarati/Marathi/Hinglish speech in memory."""
+
+    synthesizer = get_voice_synthesizer()
+    try:
+        speech = await synthesizer.synthesize_async(
+            request.text,
+            language=request.language,
+            voice_override=request.voice,
+        )
+    except VoiceTtsUnavailable as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    except VoiceTtsError as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
+
+    return VoiceTtsResponse(
+        audio_base64=base64.b64encode(speech.audio_bytes).decode("ascii"),
+        mime_type=speech.mime_type,
+        voice=speech.voice,
+        language=speech.language,
+    )
+
+
+def _run_search_for_voice_chat(query: str) -> SearchResponse:
+    cleaned_query = query.strip()
+    if len(cleaned_query) < 2:
+        raise ValueError("Enter at least 2 characters.")
+    agent_result = get_shopping_agent().run(
+        cleaned_query,
+        limit=20,
+        include_links=False,
+        include_review_shadow=True,
+        use_ai_assistant=True,
+    )
+    interpreted_query = agent_result["interpreted_query"]
+    analyzed = agent_result["products"]
+    results = [
+        _to_product_result(product, rank)
+        for rank, product in enumerate(analyzed[:20], start=1)
+    ]
+    feedback_stats: dict[str, Any] | None = None
+    if results:
+        try:
+            _save_results(cleaned_query, results)
+            with ShoppingDatabase() as database:
+                feedback_stats = database.get_feedback_stats()
+        except Exception:
+            logger.exception("Voice chat search history persistence failed for query=%r", cleaned_query)
+    return SearchResponse(
+        query=cleaned_query,
+        interpreted_query=interpreted_query,
+        agent_status=agent_result["status"],
+        clarification_question=agent_result.get("clarification_question"),
+        agent_trace=agent_result["trace"],
+        ai_explanation=agent_result.get("ai_explanation"),
+        total_results=len(results),
+        results=results,
+        best_product=results[0] if results else None,
+        feedback_stats=feedback_stats,
+    )
+
+
+@app.post(
+    "/api/v1/voice/chat",
+    response_model=VoiceChatResponse,
+    tags=["Voice Chatbot"],
+)
+async def voice_chat_turn(
+    file: UploadFile = File(...),
+    language: str = Form("hi"),
+    products_json: str = Form("[]"),
+    history_json: str = Form("[]"),
+    active_product_index: int | None = Form(default=None),
+    x_groq_api_key: str | None = Header(default=None, alias="X-Groq-Api-Key"),
+) -> VoiceChatResponse:
+    """Zero-typing regional voice chatbot turn: STT -> Search/Product Q&A -> Regional TTS."""
+
+    transcriber = get_voice_transcriber()
+    try:
+        audio = await file.read(transcriber.max_audio_bytes + 1)
+        transcript_result = transcriber.transcribe(
+            audio,
+            filename=file.filename or "voice-chat.webm",
+            content_type=file.content_type or "audio/webm",
+            language=language,
+            max_chars=400,
+            api_key_override=x_groq_api_key,
+        )
+    except VoiceSearchUnavailable as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    except VoiceSearchError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except VoiceQuotaExhaustedError as exc:
+        raise HTTPException(status_code=429, detail=str(exc)) from exc
+    except VoiceProviderError as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
+    finally:
+        await file.close()
+
+    try:
+        products_raw = json.loads(products_json or "[]")
+        products = products_raw if isinstance(products_raw, list) else []
+    except ValueError:
+        products = []
+    try:
+        history_raw = json.loads(history_json or "[]")
+        history = history_raw if isinstance(history_raw, list) else []
+    except ValueError:
+        history = []
+
+    search_model: SearchResponse | None = None
+
+    def _search_cb(search_query: str) -> dict[str, Any]:
+        nonlocal search_model
+        search_model = _run_search_for_voice_chat(search_query)
+        return search_model.model_dump()
+
+    def _review_cb(product: dict[str, Any]) -> dict[str, Any]:
+        return get_review_service().fetch_reviews(product)
+
+    engine = get_voice_chat_engine()
+    try:
+        turn_result = engine.handle_turn(
+            user_text=transcript_result.transcript,
+            language=language,
+            products=products,
+            active_product_index=active_product_index,
+            history=history,
+            search_callback=_search_cb,
+            review_fetcher=_review_cb,
+            api_key_override=x_groq_api_key,
+        )
+    except GroqQuotaExhaustedError as exc:
+        raise HTTPException(status_code=429, detail=str(exc)) from exc
+    except SearchConfigurationError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    except Exception as exc:
+        logger.exception("Voice chat turn failed")
+        raise HTTPException(status_code=502, detail="Voice assistant is temporarily unavailable.") from exc
+
+    audio_base64: str | None = None
+    audio_mime_type: str | None = None
+    tts_voice: str | None = None
+    synthesizer = get_voice_synthesizer()
+    if synthesizer.configured:
+        try:
+            speech = await synthesizer.synthesize_async(
+                turn_result.reply_text,
+                language=turn_result.language,
+            )
+            audio_base64 = base64.b64encode(speech.audio_bytes).decode("ascii")
+            audio_mime_type = speech.mime_type
+            tts_voice = speech.voice
+        except (VoiceTtsUnavailable, VoiceTtsError):
+            logger.warning("Regional TTS failed; returning text reply without audio.")
+
+    return VoiceChatResponse(
+        user_transcript=turn_result.user_transcript,
+        language=turn_result.language,  # type: ignore[arg-type]
+        intent=turn_result.intent,  # type: ignore[arg-type]
+        reply_text=turn_result.reply_text,
+        audio_base64=audio_base64,
+        audio_mime_type=audio_mime_type,
+        tts_voice=tts_voice,
+        selected_product_index=turn_result.selected_product_index,
+        requested_fields=turn_result.requested_fields,
+        search_query=turn_result.search_query,
+        search_response=search_model,
+        model_used=turn_result.model_used,
+        key_status=turn_result.key_status,
+    )
 
 
 @app.post("/api/v1/search", response_model=SearchResponse, tags=["Shopping"])
@@ -253,9 +471,12 @@ def search_products(request: SearchRequest) -> SearchResponse:
         for rank, product in enumerate(analyzed[: request.limit], start=1)
     ]
 
+    feedback_stats: dict[str, Any] | None = None
     if results:
         try:
             _save_results(query, results)
+            with ShoppingDatabase() as database:
+                feedback_stats = database.get_feedback_stats()
         except Exception:
             # Search/ranking is the primary user action. A temporary SQLite or
             # OneDrive lock may skip history, but must not discard valid live
@@ -272,6 +493,7 @@ def search_products(request: SearchRequest) -> SearchResponse:
         total_results=len(results),
         results=results,
         best_product=results[0] if results else None,
+        feedback_stats=feedback_stats,
     )
 
 
@@ -281,8 +503,15 @@ def search_history(
 ) -> HistoryResponse:
     with ShoppingDatabase() as database:
         records = database.get_history_records(limit=limit)
+        stats = database.get_feedback_stats()
 
-    return HistoryResponse(total_records=len(records), records=records)
+    return HistoryResponse(total_records=len(records), records=records, feedback_stats=stats)
+
+
+@app.get("/api/v1/feedback/stats", response_model=FeedbackStatsResponse, tags=["Shopping"])
+def feedback_stats() -> FeedbackStatsResponse:
+    with ShoppingDatabase() as database:
+        return FeedbackStatsResponse(**database.get_feedback_stats())
 
 
 @app.get(

@@ -23,6 +23,8 @@ from sklearn.model_selection import train_test_split
 from sklearn.metrics import accuracy_score, classification_report
 
 
+from pathlib import Path
+
 from config import MODEL_PATH
 
 
@@ -31,7 +33,7 @@ from config import MODEL_PATH
 # ============================================================
 
 df = pd.read_csv(
-    "ml/dataset.csv"
+    Path(__file__).resolve().parent / "dataset.csv"
 )
 
 

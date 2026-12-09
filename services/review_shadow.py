@@ -59,7 +59,7 @@ def _analyzed_summary(
     risk = float(analysis["suspicious_probability"])
     if risk >= 65 and analysis["reviews_analyzed"] >= 3:
         result = "SUSPICIOUS"
-    elif analysis["reviews_analyzed"] < 10:
+    elif analysis["reviews_analyzed"] < 5:
         result = "UNCERTAIN"
     elif risk <= 35:
         result = "LOW_RISK"

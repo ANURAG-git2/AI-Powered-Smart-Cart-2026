@@ -234,6 +234,7 @@ def test_search_runs_product_risk_in_shadow_without_changing_ranking(
                     for _ in products]
 
     monkeypatch.setattr(api_main, "ShoppingDatabase", lambda: ShoppingDatabase(path))
+    monkeypatch.setattr(api_main, "REVIEW_SHADOW_PRODUCT_LIMIT", 1)
     monkeypatch.setattr(api_main, "get_search_service", SearchWithStableIds)
     monkeypatch.setattr(api_main, "get_review_service", lambda: NoReviews())
     client = TestClient(api_main.app)

@@ -24,6 +24,7 @@ class ShoppingDatabase:
         "review_suspicious_probability": "REAL",
         "user_feedback": "TEXT DEFAULT 'NONE'",
         "feedback_note": "TEXT",
+        "value_breakdown_json": "TEXT",
         "updated_at": "TIMESTAMP",
     }
 
@@ -87,6 +88,7 @@ class ShoppingDatabase:
                 review_suspicious_probability REAL,
                 user_feedback TEXT DEFAULT 'NONE',
                 feedback_note TEXT,
+                value_breakdown_json TEXT,
                 searched_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
                 updated_at TIMESTAMP
             )
@@ -240,7 +242,13 @@ class ShoppingDatabase:
         review_result: str | None = None,
         review_trust_score: float | None = None,
         review_suspicious_probability: float | None = None,
+        value_breakdown: dict[str, Any] | None = None,
     ) -> int:
+        breakdown_json = (
+            json.dumps(value_breakdown, allow_nan=False)
+            if value_breakdown is not None
+            else None
+        )
         self.cursor.execute(
             """
             INSERT INTO search_history(
@@ -261,9 +269,10 @@ class ShoppingDatabase:
                 review_result,
                 review_trust_score,
                 review_suspicious_probability,
+                value_breakdown_json,
                 user_feedback
             )
-            VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,'NONE')
+            VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,'NONE')
             """,
             (
                 product_name,
@@ -283,6 +292,7 @@ class ShoppingDatabase:
                 review_result,
                 review_trust_score,
                 review_suspicious_probability,
+                breakdown_json,
             ),
         )
         self.conn.commit()
@@ -476,6 +486,60 @@ class ShoppingDatabase:
             )
             records.append(record)
         return records
+
+    def get_feedback_stats(
+        self,
+        *,
+        min_rows: int = 20,
+        min_queries: int = 3,
+    ) -> dict[str, Any]:
+        total_searches = int(
+            self.conn.execute("SELECT COUNT(*) FROM search_history").fetchone()[0]
+        )
+        rows = self.conn.execute(
+            """
+            SELECT user_feedback, COUNT(*)
+            FROM search_history
+            WHERE user_feedback IN ('HELPFUL', 'NOT_HELPFUL', 'INCORRECT')
+            GROUP BY user_feedback
+            """
+        ).fetchall()
+        counts = {"HELPFUL": 0, "NOT_HELPFUL": 0, "INCORRECT": 0}
+        for feedback, count in rows:
+            counts[str(feedback)] = int(count)
+        unique_queries = int(
+            self.conn.execute(
+                """
+                SELECT COUNT(DISTINCT LOWER(TRIM(COALESCE(NULLIF(query_text, ''), product_name, ''))))
+                FROM search_history
+                WHERE user_feedback IN ('HELPFUL', 'NOT_HELPFUL', 'INCORRECT')
+                """
+            ).fetchone()[0]
+        )
+        labeled_rows = sum(counts.values())
+        positives = counts["HELPFUL"]
+        negatives = counts["NOT_HELPFUL"] + counts["INCORRECT"]
+        missing: list[str] = []
+        if labeled_rows < min_rows:
+            missing.append(f"Need {min_rows - labeled_rows} more rating(s)")
+        if unique_queries < min_queries:
+            missing.append(f"Need {min_queries - unique_queries} more distinct query/queries")
+        if positives == 0:
+            missing.append("Need at least 1 'Helpful' rating")
+        if negatives == 0:
+            missing.append("Need at least 1 'Not helpful' or 'Wrong match' rating")
+        return {
+            "total_searches": total_searches,
+            "labeled_rows": labeled_rows,
+            "helpful_count": counts["HELPFUL"],
+            "not_helpful_count": counts["NOT_HELPFUL"],
+            "incorrect_count": counts["INCORRECT"],
+            "unique_queries": unique_queries,
+            "min_rows_required": min_rows,
+            "min_queries_required": min_queries,
+            "ready_to_train": not missing,
+            "missing_requirements": missing,
+        }
 
     def close(self) -> None:
         self.conn.close()

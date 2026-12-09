@@ -13,6 +13,7 @@ import requests
 import streamlit as st
 
 from config import API_BASE_URL
+from ui.voice_chatbot import render_floating_voice_chatbot
 from ui.voice_recorder import decode_recorded_audio, render_voice_recorder
 
 
@@ -121,6 +122,7 @@ def choose_query(query: str) -> None:
     st.session_state["visible_results"] = 15
     st.session_state.pop("result_sort", None)
     st.session_state.pop("result_filter", None)
+    st.session_state.pop("feedback_choices", None)
 
 
 def render_header() -> tuple[str, bool]:
@@ -236,6 +238,8 @@ def render_header() -> tuple[str, bool]:
         notify(voice_error, "🎙️")
     if voice_notice := st.session_state.pop("voice_notice", None):
         notify(voice_notice, "🎙️")
+    if feedback_notice := st.session_state.pop("feedback_notice", None):
+        notify(feedback_notice[0], feedback_notice[1])
     return query, submitted
 
 
@@ -249,6 +253,7 @@ def run_search(query: str) -> None:
     st.session_state["visible_results"] = 15
     st.session_state.pop("result_sort", None)
     st.session_state.pop("result_filter", None)
+    st.session_state.pop("feedback_choices", None)
     cleaned_query = query.strip()
     st.session_state["page"] = "shop"
     if len(cleaned_query) < 2:
@@ -272,6 +277,8 @@ def run_search(query: str) -> None:
                     "include_ai_assistant": True,
                 },
             )
+            if isinstance(st.session_state["latest_search"].get("feedback_stats"), dict):
+                st.session_state["feedback_stats"] = st.session_state["latest_search"]["feedback_stats"]
         except RuntimeError as exc:
             st.session_state["search_error"] = str(exc)
 
@@ -414,13 +421,43 @@ def check_summary_markup(product: dict[str, Any]) -> str:
 def review_signal(product: dict[str, Any]) -> tuple[str, str]:
     shadow = product.get("review_shadow") or {}
     result = str(shadow.get("result") or "UNAVAILABLE")
-    labels = {
-        "LOW_RISK": ("Review check: low risk", "review-low"),
-        "UNCERTAIN": ("Review check: limited data", "review-uncertain"),
-        "SUSPICIOUS": ("Review check: risk signal", "review-risk"),
-        "UNAVAILABLE": ("Review check: not available", "review-unavailable"),
-    }
-    return labels.get(result, labels["UNAVAILABLE"])
+    trust_score = shadow.get("trust_score")
+    analyzed_count = int(shadow.get("reviews_analyzed") or 0)
+
+    if shadow.get("fetch_status") == "ANALYZED" and trust_score is not None:
+        score = max(0.0, min(100.0, float(trust_score)))
+        if result == "SUSPICIOUS":
+            return (f"Review trust: {score:.0f}% · Risk signal ({analyzed_count})", "review-risk")
+        if result == "LOW_RISK":
+            return (f"Review trust: {score:.0f}% · Low risk ({analyzed_count})", "review-low")
+        return (f"Review trust: {score:.0f}% · {analyzed_count} checked", "review-uncertain")
+
+    reviews = int(product.get("reviews") or 0)
+    rating = product.get("rating")
+    quality = product.get("quality_signal") or {}
+    listing = product.get("listing_risk") or {}
+    quality_score = quality.get("score")
+    if quality_score is None and (reviews > 0 or rating):
+        try:
+            r_val = float(rating or 0)
+        except (TypeError, ValueError):
+            r_val = 0.0
+        vol_pts = 30.0 if reviews >= 1000 else 24.0 if reviews >= 100 else 16.0 if reviews >= 20 else 8.0 if reviews >= 5 else 0.0
+        quality_score = max(0.0, min(70.0, r_val / 5 * 70)) + vol_pts
+
+    if quality_score is not None and (reviews > 0 or rating):
+        risk_penalty = float(listing.get("risk_score") or 0) * 0.25
+        signal_score = max(0.0, min(100.0, float(quality_score) - risk_penalty))
+        if reviews >= 100 and signal_score >= 70:
+            return (f"Review score: {signal_score:.0f}% · {reviews:,}+ reviews", "review-low")
+        if reviews >= 20:
+            css = "review-low" if signal_score >= 70 else "review-uncertain"
+            return (f"Review score: {signal_score:.0f}% · {reviews:,} reviews", css)
+        if reviews > 0:
+            return (f"Review score: {signal_score:.0f}% · {reviews} reviews", "review-uncertain")
+        return (f"Rating signal: {signal_score:.0f}% · No review count", "review-uncertain")
+
+    return ("Review check: no reviews yet", "review-unavailable")
 
 
 def ranked_image_markup(product: dict[str, Any]) -> str:
@@ -509,6 +546,111 @@ def ranked_product_markup(
     )
 
 
+def submit_feedback(record_id: int, feedback: str) -> None:
+    """Persist user recommendation feedback for Learning-to-Rank calibration."""
+
+    try:
+        api_request(
+            "PATCH",
+            f"/api/v1/history/{int(record_id)}/feedback",
+            json={"feedback": feedback},
+        )
+    except RuntimeError as exc:
+        st.session_state["feedback_notice"] = (str(exc), "⚠️")
+        return
+    choices = st.session_state.setdefault("feedback_choices", {})
+    previous = choices.get(int(record_id))
+    choices[int(record_id)] = feedback
+    stats = st.session_state.get("feedback_stats")
+    if isinstance(stats, dict) and previous != feedback:
+        key_map = {
+            "HELPFUL": "helpful_count",
+            "NOT_HELPFUL": "not_helpful_count",
+            "INCORRECT": "incorrect_count",
+        }
+        if previous in key_map:
+            stats[key_map[previous]] = max(0, int(stats.get(key_map[previous], 0)) - 1)
+        else:
+            stats["labeled_rows"] = int(stats.get("labeled_rows", 0)) + 1
+        if feedback in key_map:
+            stats[key_map[feedback]] = int(stats.get(key_map[feedback], 0)) + 1
+        min_rows = int(stats.get("min_rows_required", 20))
+        min_queries = int(stats.get("min_queries_required", 3))
+        pos = int(stats.get("helpful_count", 0))
+        neg = int(stats.get("not_helpful_count", 0)) + int(stats.get("incorrect_count", 0))
+        uq = int(stats.get("unique_queries", 0))
+        missing = []
+        if int(stats.get("labeled_rows", 0)) < min_rows:
+            missing.append(f"Need {min_rows - int(stats['labeled_rows'])} more rating(s)")
+        if uq < min_queries:
+            missing.append(f"Need {min_queries - uq} more distinct query/queries")
+        if pos == 0:
+            missing.append("Need at least 1 'Helpful' rating")
+        if neg == 0:
+            missing.append("Need at least 1 'Not helpful' or 'Wrong match' rating")
+        stats["missing_requirements"] = missing
+        stats["ready_to_train"] = not missing
+    labels = {
+        "HELPFUL": "Marked helpful — thank you!",
+        "NOT_HELPFUL": "Feedback saved as not helpful.",
+        "INCORRECT": "Flagged as wrong match for calibration.",
+    }
+    st.session_state["feedback_notice"] = (labels.get(feedback, "Feedback saved."), "✅")
+
+
+def feedback_progress_markup(stats: dict[str, Any] | None) -> str:
+    if not isinstance(stats, dict) or "labeled_rows" not in stats:
+        return ""
+    labeled = int(stats.get("labeled_rows") or 0)
+    target_rows = max(1, int(stats.get("min_rows_required") or 20))
+    queries = int(stats.get("unique_queries") or 0)
+    target_queries = max(1, int(stats.get("min_queries_required") or 3))
+    helpful = int(stats.get("helpful_count") or 0)
+    not_helpful = int(stats.get("not_helpful_count") or 0)
+    incorrect = int(stats.get("incorrect_count") or 0)
+    total_searches = int(stats.get("total_searches") or 0)
+    pct = max(0, min(100, int(round(labeled / target_rows * 100))))
+    if stats.get("ready_to_train"):
+        status_text = "Ready to train LTR model: run <code>python -m ml.train_ranker</code>"
+        status_cls = "ltr-ready"
+    else:
+        gaps = stats.get("missing_requirements") or []
+        status_text = html.escape(" · ".join(str(g) for g in gaps)) or "Collect more ratings"
+        status_cls = "ltr-collecting"
+    return (
+        '<div class="ltr-progress-card">'
+        '<div class="ltr-progress-head">'
+        f'<strong>AI Training Data: {labeled}/{target_rows} ratings collected</strong>'
+        f'<span class="{status_cls}">{queries}/{target_queries} queries · {total_searches} logged products</span>'
+        '</div>'
+        f'<div class="ltr-track"><span style="width:{pct}%"></span></div>'
+        '<div class="ltr-progress-meta">'
+        f'<span>Helpful: {helpful} · Not helpful: {not_helpful} · Wrong match: {incorrect}</span>'
+        f'<span>{status_text}</span>'
+        '</div></div>'
+    )
+
+
+def ai_verdict_markup(response: dict[str, Any]) -> str:
+    explanation = response.get("ai_explanation")
+    if not isinstance(explanation, dict) or explanation.get("status") != "GENERATED":
+        return ""
+    headline = html.escape(str(explanation.get("headline") or "AI Shopping Summary"))
+    body = html.escape(str(explanation.get("explanation") or "").strip())
+    caution = html.escape(str(explanation.get("caution") or "").strip())
+    if not body and not caution:
+        return ""
+    caution_html = f'<div class="ai-verdict-caution">{caution}</div>' if caution else ""
+    return (
+        '<section class="ai-verdict-banner">'
+        '<div class="ai-verdict-kicker">AI VERDICT</div>'
+        f'<strong>{headline}</strong>'
+        f'<p>{body}</p>'
+        f'{caution_html}'
+        '</section>'
+    )
+
+
 def render_ranked_products(response: dict[str, Any]) -> None:
     interpretation = response.get("interpreted_query") or {}
     products = list(response.get("results") or [])
@@ -560,6 +702,8 @@ def render_ranked_products(response: dict[str, Any]) -> None:
         '<span>Ranked using relevance, price, rating, reviews and AI Deal Score</span></div>'
         f'<span>Showing {len(visible_products)} of {len(products)}</span></div>'
     )
+    if verdict_html := ai_verdict_markup(response):
+        st.html(verdict_html)
     if not visible_products:
         notify("No products match this decision filter.", persistent_condition=True)
         return
@@ -574,6 +718,60 @@ def render_ranked_products(response: dict[str, Any]) -> None:
         for index, product in enumerate(visible_products, start=1)
     )
     st.html(f'<div class="ranked-list">{rows}</div>')
+
+    feedback_targets = [item for item in visible_products if item.get("history_id")]
+    if feedback_targets:
+        with st.container(key="feedback_bar"):
+            target_options = {
+                int(item["history_id"]): f"#{item.get('rank', idx)} — {str(item.get('title') or 'Product')[:65]}"
+                for idx, item in enumerate(feedback_targets, start=1)
+            }
+            target_ids = list(target_options.keys())
+            sel_col, btn1_col, btn2_col, btn3_col = st.columns([2.4, 0.85, 0.95, 1.0], gap="small", vertical_alignment="center")
+            with sel_col:
+                selected_id = (
+                    st.selectbox(
+                        "Rate a recommendation to improve AI ranking",
+                        target_ids,
+                        format_func=lambda rid: target_options[rid],
+                        key="feedback_target_id",
+                    )
+                    if len(target_ids) > 1
+                    else target_ids[0]
+                )
+                if len(target_ids) == 1:
+                    st.caption(f"Rate top match: {target_options[selected_id]}")
+            saved_choice = (st.session_state.get("feedback_choices") or {}).get(int(selected_id))
+            with btn1_col:
+                st.button(
+                    "Helpful" if saved_choice != "HELPFUL" else "Helpful ✓",
+                    icon=":material/thumb_up:",
+                    key="fb_helpful_btn",
+                    width="stretch",
+                    on_click=submit_feedback,
+                    args=(int(selected_id), "HELPFUL"),
+                )
+            with btn2_col:
+                st.button(
+                    "Not helpful" if saved_choice != "NOT_HELPFUL" else "Not helpful ✓",
+                    icon=":material/thumb_down:",
+                    key="fb_not_helpful_btn",
+                    width="stretch",
+                    on_click=submit_feedback,
+                    args=(int(selected_id), "NOT_HELPFUL"),
+                )
+            with btn3_col:
+                st.button(
+                    "Wrong match" if saved_choice != "INCORRECT" else "Wrong match ✓",
+                    icon=":material/flag:",
+                    key="fb_incorrect_btn",
+                    width="stretch",
+                    on_click=submit_feedback,
+                    args=(int(selected_id), "INCORRECT"),
+                )
+            active_stats = st.session_state.get("feedback_stats") or response.get("feedback_stats")
+            if stats_html := feedback_progress_markup(active_stats):
+                st.html(stats_html)
 
     remaining = len(products) - len(visible_products)
     if remaining > 0:
@@ -676,6 +874,10 @@ def render_history_page() -> None:
             notify(str(exc), "❌", persistent_condition=True)
             return
     history = st.session_state.get("search_history") or {}
+    if isinstance(history.get("feedback_stats"), dict):
+        st.session_state["feedback_stats"] = history["feedback_stats"]
+    if stats_html := feedback_progress_markup(st.session_state.get("feedback_stats") or history.get("feedback_stats")):
+        st.html(stats_html)
     records = history.get("records") or []
     if not records:
         notify("Your history is empty. Search for a product to start your first shortlist.", persistent_condition=True)
@@ -695,7 +897,38 @@ def render_history_page() -> None:
                 result, css_class = recommendation_meta(str(item.get("ai_prediction") or "WAIT"))
                 st.html(f'<span class="status-pill {css_class}">{result}</span>')
                 history_query = str(item.get("query_text") or item.get("product_name") or "")
-                if history_query:
+                record_id = item.get("id")
+                action_cols = st.columns([1.2, 1, 1, 1], gap="small") if record_id else None
+                if record_id and action_cols:
+                    current_fb = (st.session_state.get("feedback_choices") or {}).get(
+                        int(record_id), item.get("user_feedback", "NONE")
+                    )
+                    with action_cols[0]:
+                        if history_query:
+                            st.button("Search again", key=f"history_repeat_{index}",
+                                      on_click=choose_query, args=(history_query,))
+                    with action_cols[1]:
+                        st.button(
+                            "Helpful ✓" if current_fb == "HELPFUL" else "Helpful",
+                            key=f"history_fb_ok_{record_id}_{index}",
+                            on_click=submit_feedback,
+                            args=(int(record_id), "HELPFUL"),
+                        )
+                    with action_cols[2]:
+                        st.button(
+                            "Not helpful ✓" if current_fb == "NOT_HELPFUL" else "Not helpful",
+                            key=f"history_fb_no_{record_id}_{index}",
+                            on_click=submit_feedback,
+                            args=(int(record_id), "NOT_HELPFUL"),
+                        )
+                    with action_cols[3]:
+                        st.button(
+                            "Wrong match ✓" if current_fb == "INCORRECT" else "Wrong match",
+                            key=f"history_fb_bad_{record_id}_{index}",
+                            on_click=submit_feedback,
+                            args=(int(record_id), "INCORRECT"),
+                        )
+                elif history_query:
                     st.button("Search again", key=f"history_repeat_{index}",
                               on_click=choose_query, args=(history_query,))
         st.caption(f"{len(records)} recent entries · Page {page} of {page_count}")
@@ -719,7 +952,7 @@ else:
 
 st.session_state["previous_notices"] = current_notices
 
-
+render_floating_voice_chatbot(theme=st.session_state["color_theme"])
 
 st.html('<div class="app-footer"><span>Smart Shopping Assistant</span>'
         '<span>Thoughtful choices start here.</span><span>INDIA · INR ₹</span></div>')

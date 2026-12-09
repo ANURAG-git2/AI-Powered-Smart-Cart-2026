@@ -283,6 +283,7 @@ class GenericRelevance(BaseModel):
 
 class ProductResult(BaseModel):
     rank: int
+    history_id: int | None = None
     title: str
     source: str
     price: float | None = None
@@ -308,6 +309,19 @@ class ProductResult(BaseModel):
     product_risk_shadow: ProductRiskResult | None = None
 
 
+class FeedbackStatsResponse(BaseModel):
+    total_searches: int = 0
+    labeled_rows: int = 0
+    helpful_count: int = 0
+    not_helpful_count: int = 0
+    incorrect_count: int = 0
+    unique_queries: int = 0
+    min_rows_required: int = 20
+    min_queries_required: int = 3
+    ready_to_train: bool = False
+    missing_requirements: list[str] = Field(default_factory=list)
+
+
 class SearchResponse(BaseModel):
     query: str
     interpreted_query: QueryInterpretation
@@ -318,6 +332,7 @@ class SearchResponse(BaseModel):
     total_results: int
     results: list[ProductResult]
     best_product: ProductResult | None = None
+    feedback_stats: FeedbackStatsResponse | None = None
 
 
 class HistoryRecord(BaseModel):
@@ -348,6 +363,7 @@ class HistoryRecord(BaseModel):
 class HistoryResponse(BaseModel):
     total_records: int
     records: list[HistoryRecord]
+    feedback_stats: FeedbackStatsResponse | None = None
 
 
 class HistoryFeedbackRequest(BaseModel):
@@ -441,3 +457,32 @@ class ReviewBatchResponse(BaseModel):
     reasons: list[str]
     review_results: list[ReviewAnalysisResult]
     disclaimer: str
+
+
+class VoiceTtsRequest(BaseModel):
+    text: str = Field(min_length=1, max_length=1800)
+    language: Literal["hi", "gu", "mr", "hinglish", "en"] = "hi"
+    voice: str | None = Field(default=None, max_length=80)
+
+
+class VoiceTtsResponse(BaseModel):
+    audio_base64: str
+    mime_type: str = "audio/mpeg"
+    voice: str
+    language: str
+
+
+class VoiceChatResponse(BaseModel):
+    user_transcript: str
+    language: Literal["hi", "gu", "mr", "hinglish"]
+    intent: Literal["SEARCH", "PRODUCT_QA", "REPEAT_LIST", "CLARIFY"]
+    reply_text: str
+    audio_base64: str | None = None
+    audio_mime_type: str | None = None
+    tts_voice: str | None = None
+    selected_product_index: int | None = None
+    requested_fields: list[str] = Field(default_factory=list)
+    search_query: str | None = None
+    search_response: SearchResponse | None = None
+    model_used: str | None = None
+    key_status: dict[str, Any] = Field(default_factory=dict)

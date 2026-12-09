@@ -3,6 +3,7 @@ try:
     from serpapi import GoogleSearch
 except ImportError:
     GoogleSearch = None
+import re
 import requests
 from time import monotonic, sleep
 from urllib.parse import quote
@@ -196,7 +197,10 @@ class ProductSearchService:
 
             title = str(p.get("title", "")).lower()
 
-            if any(word in title for word in blocked):
+            if any(
+                re.search(rf"(?<!\w){re.escape(word)}s?(?!\w)", title)
+                for word in blocked
+            ):
                 continue
 
             provider_evidence = {"search_provider": "serpapi"}
